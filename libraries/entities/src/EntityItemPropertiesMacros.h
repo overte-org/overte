@@ -529,7 +529,7 @@ inline Sampler Sampler_convertFromScriptValue(const ScriptValue& v, bool& isVali
         T& get##N() { return _##n; }             \
     private:                                     \
         T _##n;                                  \
-        static T _static##N; 
+        static T _static##N;
 
 
 #define ADD_PROPERTY_TO_MAP(P, n, T) \
@@ -701,6 +701,7 @@ inline Sampler Sampler_convertFromScriptValue(const ScriptValue& v, bool& isVali
                             EntityPropertyFlags& requestedProperties,                                   \
                             EntityPropertyFlags& propertyFlags,                                         \
                             EntityPropertyFlags& propertiesDidntFit,                                    \
+                            bool& firstProperty, EntityPropertyList& firstDidntFitProperty,             \
                             int& propertyCount,                                                         \
                             OctreeElement::AppendState& appendState) const override;                    \
     int readEntitySubclassDataFromBuffer(const unsigned char* data, int bytesLeftToRead,                \
@@ -724,6 +725,7 @@ inline Sampler Sampler_convertFromScriptValue(const ScriptValue& v, bool& isVali
                                     EntityPropertyFlags& requestedProperties,                               \
                                     EntityPropertyFlags& propertyFlags,                                     \
                                     EntityPropertyFlags& propertiesDidntFit,                                \
+                                    bool& firstProperty, EntityPropertyList& firstDidntFitProperty,         \
                                     int& propertyCount,                                                     \
                                     OctreeElement::AppendState& appendState) const override;                \
     virtual bool decodeFromEditPacket(EntityPropertyFlags& propertyFlags,                                   \
