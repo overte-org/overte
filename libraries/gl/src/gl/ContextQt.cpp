@@ -33,9 +33,7 @@ void Context::makeCurrent(QOpenGLContext* context, QSurface* surface) {
 #ifdef Q_OS_WIN
 void Context::createWrapperContext() {
     if (0 != _hglrc && nullptr == _qglContext) {
-        _qglContext = new QOpenGLContext();
-        _qglContext->setNativeHandle(QVariant::fromValue(QWGLNativeContext(_hglrc, _hwnd)));
-        _qglContext->create();
+        _qglContext = QNativeInterface::QWGLContext::fromNative(_hglrc, _hwnd);
     }
 }
 #endif
