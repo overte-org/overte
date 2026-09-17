@@ -6,6 +6,10 @@ compiler.cppstd=gnu20
 [conf]
 # Avoid dependencies failing to build on GCC 15 and newer.
 tools.build:cxxflags=['-include', 'cstdint']
+# Use system pkg-config since Conan's pkg-config doesn't search system paths such as `/usr/lib/x86_64-linux-gnu/pkgconfig/`.
+# Alternatively, the relevant PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig" environment variable can be set.
+# This is required for finding system libgbm when configuring Qt WebEngine.
+tools.gnu:pkg_config=/usr/bin/pkg-config
 
 [tool_requires]
 # Get CMake from Conan, in case the system has a CMake version which is too new for the dependencies to build.
@@ -39,3 +43,14 @@ nspr*:shared=True
 # Work around `undefined reference` errors when building NSS.
 sqlite3*:shared=True
 qt*:with_dbus=True
+# Work around `undefined reference` errors when building Qt6.
+glib*:shared=True
+freetype*:shared=True
+# We might be able to get away with: qt*:with_harfbuzz=False instead.
+qt*:with_harfbuzz=False
+# The Conan Center Qt6 package builds without JPEG support by default.
+qt*:with_libjpeg=libjpeg
+
+# Avoid Qt WebEngine undefined reference errors when linking.
+# libQt6WebEngineCore.so.6.11.3: undefined reference to `png_app_warning'
+libpng*:shared=True

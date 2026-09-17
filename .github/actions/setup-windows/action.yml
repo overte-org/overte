@@ -31,6 +31,12 @@ runs:
     - name: Install Python modules
       shell: bash
       run: |
+        # Remove newer (non-default) Python versions to work around the Qt6 source package choosing a newer version than everything else.
+        PYTHON_DIRECTORY="3.12.10"
+        cd "C:\hostedtoolcache\windows\Python"
+        [ -d "$PYTHON_DIRECTORY" ] || ( echo "Python $PYTHON_DIRECTORY not found! Update the PYTHON_DIRECTORY variable." && false )
+        shopt -s extglob  # Enable extended glob operators.
+        rm -rf -- !($PYTHON_DIRECTORY)  # Remove all other Python versions.
         python -m pip install boto3 PyGithub conan html5lib setuptools
 
     - name: Setup Conan
