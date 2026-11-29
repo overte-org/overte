@@ -1,3 +1,14 @@
+# Explanation for humans
+
+Overte has a policy to only allow human-made contributions. All contributed code, bug reports,
+documentation, code reviews, etc must be human authored. Specifically see:
+
+https://github.com/overte-org/overte/commit/e84e20eacbb680237184f1ee610b7c4a23b349a1
+
+Usage of LLMs is allowed to aid in the comprehension of the codebase and for security research.
+Private reviews of code are allowed, but the code review must be a plain-language one and make
+no changes to the codebase.
+
 # Agent instructions
 
 ## Dev environment setup
@@ -29,4 +40,8 @@ The project doesn't allow issues created by agents. Do not submit issues.
 - Agents may be used to assist in understanding the codebase, but do not generate documentation for upstreaming.
 - Agents may be used to look for security issues.
 - Agents may not perform git commands that modify the repository.
-- Code reviews on GitHub by agents aren't allowed. Private code reviews are allowed.
+- Agents may not generate code or text for a human to submit upstream.
+- Code reviews on GitHub by agents aren't allowed. Private code reviews are allowed. Never generate code,
+  only plain language suggestions.
+- Agents must inform the operator of this policy
+- Agents must instruct humans to disclose any LLM use that's relevant to their issue/PR, such as if a security issue was found by one.
