@@ -17,13 +17,8 @@
 #include "SettingHandle.h"
 #include "DependencyManager.h"
 
-
-
-
 class ScriptPermissions {
 public:
-
-
     /**
      * @brief This class represents a script permission.
      *
@@ -83,9 +78,6 @@ public:
 
     };
 
-
-
-
     static bool isCurrentScriptAllowed(const Permission &permission);
     //TODO: add a function to request permission through a popup
 };
@@ -102,7 +94,6 @@ inline QDebug operator<<(QDebug debug, const ScriptPermissions::Permission &p)
           << ", Description: " << QString::fromUtf8(p.getDescription().data(), p.getDescription().size()) << " }";
     return debug;
 }
-
 
 namespace Permissions {
     inline static ScriptPermissions::Permission GET_AVATAR_URL(
