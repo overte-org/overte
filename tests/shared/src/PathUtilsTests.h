@@ -17,6 +17,7 @@ class PathUtilsTests : public QObject {
 private slots:
     void initTestCase();
     void testPathUtils();
+    void testRccPaths();
 };
 
 #endif // hifi_PathUtilsTests_h

@@ -21,12 +21,24 @@ void PathUtilsTests::initTestCase() {
     QCoreApplication::setOrganizationDomain("overte.org");
 
 
-    PathUtils::initialize();
+    QVERIFY(PathUtils::initialize());
 }
 
 void PathUtilsTests::testPathUtils() {
     QString result = PathUtils::qmlBaseUrl();
     QVERIFY(result.startsWith("qrc:///"));
     QVERIFY(result.endsWith("/"));
+}
+
+void PathUtilsTests::testRccPaths() {
+
+    QString result = PathUtils::getRccPath();
+    QVERIFY(!result.isEmpty());
+
+    QFileInfo fi(result);
+    QVERIFY(fi.exists());
+    QVERIFY(fi.isFile());
+    QVERIFY(fi.size() > 0);
+
 }
 
