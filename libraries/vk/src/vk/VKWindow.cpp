@@ -15,9 +15,10 @@
 #include <QtGui/qevent.h>
 #include <QtCore/QTimer>
 #include <QtCore/QDebug>
-#include <QtPlatformHeaders/QXcbWindowFunctions>
 #include <qpa/qplatformnativeinterface.h>
+#ifndef WIN32
 #include <QtX11Extras/QX11Info>
+#endif
 #include <QWidget>
 
 #include "VKWindow.h"
@@ -50,8 +51,7 @@ VKWindow::VKWindow(QScreen* screen) : QWindow(screen) {
 void VKWindow::createSurface() {
     _swapchain.setContext(&_context);
 #ifdef WIN32
-    // TODO
-    _surface = _context.instance.createWin32SurfaceKHR({ {}, GetModuleHandle(NULL), (HWND)winId() });
+    _swapchain.initSurface(GetModuleHandle(NULL), (HWND)winId());
 #else
     setSurfaceType(QSurface::VulkanSurface);
     //VkXcbSurfaceCreateInfoKHR surfaceCreateInfo{};

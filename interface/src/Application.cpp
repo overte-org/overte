@@ -134,9 +134,7 @@
 #include "SpeechRecognizer.h"
 #endif
 #include "Util.h"
-#ifndef USE_GL
 #include "vk/VKWindow.h"
-#endif
 
 #if defined(Q_OS_WIN)
 #include "WindowsSystemInfo.h"
@@ -213,18 +211,21 @@ void messageHandler(QtMsgType type, const QMessageLogContext& context, const QSt
     }
 }
 
+static MainWindow* createMainWindow(VKWindow*& vkWindow, QWidget*& vkWindowWrapper) {
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        vkWindow = new VKWindow();
+        vkWindowWrapper = QWidget::createWindowContainer(vkWindow);
+        return new MainWindow(vkWindowWrapper);
+    }
+    return new MainWindow(QApplication::desktop());
+}
+
 Application::Application(
     int& argc, char** argv,
     QElapsedTimer& startupTimer
 ) :
     QApplication(argc, argv),
-#ifdef USE_GL
-    _window(new MainWindow(desktop())),
-#else
-    _vkWindow(new VKWindow()),
-    _vkWindowWrapper(QWidget::createWindowContainer(_vkWindow)),
-    _window(new MainWindow(_vkWindowWrapper)),
-#endif
+    _window(createMainWindow(_vkWindow, _vkWindowWrapper)),
     // Menu needs to be initialized before other initializers. Otherwise deadlock happens on qApp->getWindow()->menuBar().
     _isMenuInitialized(initMenu()),
 #ifndef Q_OS_ANDROID
@@ -851,9 +852,7 @@ void Application::handleLocalServerConnection() const {
     connect(socket, &QLocalSocket::readyRead, this, &Application::readArgumentsFromLocalSocket);
 
     qApp->getWindow()->raise();
-#ifdef USE_GL
-    qApp->getWindow()->activateWindow(); //VKTODO
-#endif
+    qApp->getWindow()->activateWindow();
 }
 
 void Application::readArgumentsFromLocalSocket() const {

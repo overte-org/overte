@@ -28,12 +28,7 @@
 #include <GLMHelpers.h>
 
 #include <gl/QOpenGLContextWrapper.h>
-// VKTODO: Replace these with a header for a common class (for example GraphicsWidget) from which GLWidget and VKWidget would inherit.
-#ifdef USE_GL
-#include <gl/GLWidget.h>
-#else
-#include "vk/VKWidget.h"
-#endif
+#include <gl/GraphicsWidget.h>
 #include <gl/GLEscrow.h>
 #include <gl/Context.h>
 #include <gl/OffscreenGLCanvas.h>
@@ -485,11 +480,7 @@ bool OpenGLDisplayPlugin::eventFilter(QObject* receiver, QEvent* event) {
 }
 
 bool OpenGLDisplayPlugin::isSupported() const {
-#ifdef USE_GL
-    return true;
-#else
-    return false;
-#endif
+    return hifi::properties::getGraphicsAPI() != hifi::properties::GraphicsAPI::Vulkan;
 }
 
 void OpenGLDisplayPlugin::submitFrame(const gpu::FramePointer& newFrame) {

@@ -11,14 +11,9 @@
 
 #pragma once
 
-#include <QtWidgets/QWidget>
+#include <gl/GraphicsWidget.h>
 #include "Context.h"
 #include "VulkanSwapChain.h"
-
-namespace gl {
-class Context;
-class OffscreenContext;
-}
 
 namespace vks {
 struct Context;
@@ -26,39 +21,22 @@ struct Context;
 
 class QOpenGLContext;
 
-// VKTODO: make this and GLWidget inherit from the same base class, for example called GraphicsWidget.
 /// customized canvas that simply forwards requests/events to the singleton application
-class VKWidget : public QWidget {
+class VKWidget : public GraphicsWidget {
     Q_OBJECT
 
     friend struct vks::Context;
 
 public:
-    VKWidget(QWidget *parent = nullptr);
+    VKWidget(QWidget* parent = nullptr);
     ~VKWidget() override;
 
-    [[nodiscard]] int getDeviceWidth() const;
-    [[nodiscard]] int getDeviceHeight() const;
-    [[nodiscard]] QSize getDeviceSize() const { return QSize(getDeviceWidth(), getDeviceHeight()); }
-    [[nodiscard]] QPaintEngine* paintEngine() const override;
-    void createContext(QOpenGLContext* shareContext = nullptr);
-    bool makeCurrent();
-    void doneCurrent();
-    void swapBuffers();
-    gl::OffscreenContext* context() { return _context; }
-    QOpenGLContext* qglContext();
-    [[nodiscard]] QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
-
-protected:
-    bool nativeEvent(const QByteArray &eventType, void *message, long *result) override;
-    bool event(QEvent* event) override;
-    gl::OffscreenContext* _context { nullptr };
-
-private:
-    QPaintEngine* _paintEngine { nullptr };
-
-    bool _vsyncSupported { false };
+    void createContext(QOpenGLContext* shareContext = nullptr) override;
+    bool makeCurrent() override;
+    void doneCurrent() override;
+    void swapBuffers() override;
+    QOpenGLContext* qglContext() override;
 
 public:
-    VKWindow *_mainWindow; // For getting Vulkan surface, VKTODO: make a better way of setting it
+    VKWindow* _mainWindow; // For getting Vulkan surface, VKTODO: make a better way of setting it
 };

@@ -13,9 +13,6 @@
 
 #pragma once
 
-// TODO: find a way of doing this from CMake. I'm not familiar enough with build system to figure this out.
-#ifndef USE_GL
-
 #include "vk/VKWidget.h"
 
 /// customized canvas that simply forwards requests/events to the singleton application
@@ -26,5 +23,3 @@ public:
 protected:
     virtual bool event(QEvent* event) override;
 };
-
-#endif

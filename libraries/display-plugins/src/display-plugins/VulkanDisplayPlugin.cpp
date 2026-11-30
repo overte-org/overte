@@ -8,9 +8,6 @@
 //  See the accompanying file LICENSE or http://www.apache.org/licenses/LICENSE-2.0.html
 //
 
-// TODO: find a way of doing this from CMake. I'm not familiar enough with build system to figure this out.
-#ifndef USE_GL
-
 #include "VulkanDisplayPlugin.h"
 
 #include <condition_variable>
@@ -51,6 +48,7 @@
 #include <CursorManager.h>
 #include <FramebufferCache.h>
 #include <shared/NsightHelpers.h>
+#include <shared/GlobalAppProperties.h>
 #include <ui-plugins/PluginContainer.h>
 #include <ui/Menu.h>
 #include <CursorManager.h>
@@ -262,9 +260,9 @@ private:
 };
 
 bool VulkanDisplayPlugin::activate() {
-#ifdef USE_GL
-    return false;
-#endif
+    if (hifi::properties::getGraphicsAPI() != hifi::properties::GraphicsAPI::Vulkan) {
+        return false;
+    }
     if (!_cursorsData.size()) {
         auto& cursorManager = Cursor::Manager::instance();
         for (const auto iconId : cursorManager.registeredIcons()) {
@@ -297,15 +295,12 @@ bool VulkanDisplayPlugin::activate() {
         //CHECK_GL_ERROR();
         widget->context()->doneCurrent();
         widget->context()->moveToThread(presentThread.get());
-#ifdef USE_GL
-#else
-        VKWidget *vkWidget = _container->getPrimaryWidget();
+        VKWidget* vkWidget = static_cast<VKWidget*>(_container->getPrimaryWidget());
         _vkWindow = vkWidget->_mainWindow;
         _vkWindow->setVisible(true);
         _vkWindow->createSurface();
         _vkWindow->createSwapchain();
         _vkWindow->moveToThread(presentThread.get());
-#endif
         //_vkWindow->connectResizeTimer(presentThread.get());
 
         presentThread->setContext(&vks::Context::get());
@@ -504,11 +499,7 @@ bool VulkanDisplayPlugin::eventFilter(QObject* receiver, QEvent* event) {
 }
 
 bool VulkanDisplayPlugin::isSupported() const {
-#ifdef USE_GL
-    return false;
-#else
-    return true;
-#endif
+    return hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan;
 }
 
 void VulkanDisplayPlugin::submitFrame(const gpu::FramePointer& newFrame) {
@@ -1165,4 +1156,3 @@ void VulkanDisplayPlugin::copyTextureToQuickFramebuffer(NetworkTexturePointer ne
 gpu::PipelinePointer VulkanDisplayPlugin::getRenderTexturePipeline() {
     return _drawTexturePipeline;
 }
-#endif

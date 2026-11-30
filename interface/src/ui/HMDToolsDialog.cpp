@@ -76,9 +76,7 @@ HMDToolsDialog::HMDToolsDialog(QWidget* parent) :
         setLayout(form);
     }
 
-#ifdef USE_GL
-    qApp->getWindow()->activateWindow(); //VKTODO
-#endif
+    qApp->getWindow()->activateWindow();
 
     // watch for our dialog window moving screens. If it does we want to enforce our rules about
     // what screens we're allowed on
@@ -158,18 +156,14 @@ void HMDToolsDialog::toggleHMDMode() {
 void HMDToolsDialog::enterHMDMode() {
     if (!qApp->isHMDMode()) {
         qApp->setActiveDisplayPlugin(_hmdPluginName);
-#ifdef USE_GL
-        qApp->getWindow()->activateWindow(); //VKTODO
-#endif
+        qApp->getWindow()->activateWindow();
     }
 }
 
 void HMDToolsDialog::leaveHMDMode() {
     if (qApp->isHMDMode()) {
         qApp->setActiveDisplayPlugin(_defaultPluginName);
-#ifdef USE_GL
-        qApp->getWindow()->activateWindow(); //VKTODO
-#endif
+        qApp->getWindow()->activateWindow();
     }
 }
 

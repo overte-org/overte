@@ -89,7 +89,7 @@ set(OVERTE_BUILD_TOOLS ON CACHE BOOL "Build tools. Includes Oven, which is used 
 set(OVERTE_BUILD_INSTALLER ON CACHE BOOL "Build installer.")
 set(OVERTE_DISABLE_QML OFF CACHE BOOL "Build without QML. (For graphics debugging.)")
 set(OVERTE_DOWNLOAD_SERVERLESS_CONTENT OFF CACHE BOOL "Download and setup default serverless content beside Interface.")
-set(OVERTE_RENDERING_BACKEND "OpenGL" CACHE STRING "Which rendering backend to compile with. Valid options are: 'OpenGL' and 'Vulkan'.")
+set(OVERTE_RENDERING_BACKEND "OpenGL" CACHE STRING "Which rendering backend to use by default when no --graphicsAPI option is given. Valid options are: 'OpenGL' and 'Vulkan'.")
 set(OVERTE_EXTERNAL_BUILD_ASSETS "https://build-deps.overte.org" CACHE INTERNAL "")
 set(OVERTE_TIMESERVER_URL "http://timestamp.comodoca.com?td=sha256" CACHE STRING "URL to timeserver used for signing executables.")
 set(OVERTE_USE_OPTIMIZED_IK OFF CACHE BOOL "Use optimized IK.")
@@ -143,16 +143,10 @@ if (OVERTE_USE_KHR_ROBUSTNESS)
   add_definitions(-DUSE_KHR_ROBUSTNESS)
 endif()
 
-if (OVERTE_RENDERING_BACKEND STREQUAL "OpenGL")
+if (OVERTE_RENDERING_BACKEND STREQUAL "OpenGL" OR OVERTE_RENDERING_BACKEND STREQUAL "Vulkan")
     add_definitions(-DGPU_POINTER_STORAGE_RAW)
     #add_definitions(-DGPU_POINTER_STORAGE_SHARED) is this needed for GLES? or specifically for android?
-    add_definitions(-DUSE_GL)
-    set(PLATFORM_GL_BACKEND gpu-gl-common gpu-gl)
-elseif (OVERTE_RENDERING_BACKEND STREQUAL "Vulkan")
-    add_definitions(-DGPU_POINTER_STORAGE_RAW)
-    # TODO: remove dependencies on gl libraries for Vulkan builds.
     set(PLATFORM_GL_BACKEND gpu-gl-common gpu-gl gpu-vk vk)
-    # Vulkan is the default rendering backend, no need to set any flags.
 else()
     message(FATAL_ERROR "Invalid OVERTE_RENDERING_BACKEND set. Expected 'OpenGL', or 'Vulkan'. Got '${OVERTE_RENDERING_BACKEND}'")
 endif()

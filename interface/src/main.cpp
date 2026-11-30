@@ -25,6 +25,7 @@
 #include <SharedUtil.h>
 #include <NetworkAccessManager.h>
 #include <gl/GLHelpers.h>
+#include <vk/Availability.h>
 #include <iostream>
 #include <plugins/InputPlugin.h>
 #include <plugins/PluginManager.h>
@@ -79,6 +80,8 @@ int main(int argc, const char* argv[]) {
             hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GL41);
         } else if (apiString == "gles32") {
             hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GLES32);
+        } else if (apiString == "vulkan") {
+            hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::Vulkan);
         } else {
             qWarning() << "Unknown graphics API specified, defaulting to GL4.5:" << QString::fromStdString(apiString);
             hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GL45);
@@ -95,6 +98,12 @@ int main(int argc, const char* argv[]) {
     }
 
 #ifdef Q_OS_WIN
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        if (!vks::isVulkanAvailable()) {
+            MessageBoxA(nullptr, "Interface requires Vulkan 1.1 or higher with a compatible GPU.", "Unsupported", MB_OK);
+            return -1;
+        }
+    } else
     // Check the minimum GL version as early as possible
     {
         uint16_t available = gl::getAvailableVersion();
@@ -369,7 +378,7 @@ int main(int argc, const char* argv[]) {
     );
     QCommandLineOption graphicsAPIOption(
         "graphicsAPI",
-        "Which graphics API to target. Supports gl45, gl41, and gles32. Final API may vary based on system support.",
+        "Which graphics API to target. Supports gl45, gl41, gles32, and vulkan. Final API may vary based on system support.",
         "string"
     );
 

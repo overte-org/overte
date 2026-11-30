@@ -38,6 +38,9 @@ namespace gpu::vk {
 
     // Extension for sharing memory with OpenGL, needed by QML UI and Web entities.
     extern PFN_vkGetMemoryFdKHR vkGetMemoryFdKHR;
+#ifdef WIN32
+    extern PFN_vkGetMemoryWin32HandleKHR vkGetMemoryWin32HandleKHR;
+#endif
 }
 
 class VKWindow;

@@ -41,6 +41,8 @@ const std::vector<Dialect> & allDialects() {
         return ALL_DIALECTS_45;
     } else if (backendApi == hifi::properties::GraphicsAPI::GL41) {
         return ALL_DIALECTS_41;
+    } else if (backendApi == hifi::properties::GraphicsAPI::Vulkan) {
+        return ALL_DIALECTS_45;
     } else {
         return ALL_DIALECTS_32ES;
     }

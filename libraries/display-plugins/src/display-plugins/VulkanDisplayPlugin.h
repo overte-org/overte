@@ -9,9 +9,6 @@
 //
 #pragma once
 
-// TODO: find a way of doing this from CMake. I'm not familiar enough with build system to figure this out.
-#ifndef USE_GL
-
 #include "DisplayPlugin.h"
 
 #include <condition_variable>
@@ -212,5 +209,3 @@ protected:
     VKWindow *_vkWindow{ 0 };
     int _renderedFrameCount{ 0 };
 };
-
-#endif

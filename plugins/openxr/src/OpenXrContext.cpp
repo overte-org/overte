@@ -12,14 +12,13 @@
 #include <QString>
 #include <QGuiApplication>
 
+#include <shared/GlobalAppProperties.h>
+
 #if defined(Q_OS_LINUX)
 #include <QOpenGLContext>
 #include <QtPlatformHeaders/QGLXNativeContext>
 #endif
 
-#if defined(HAVE_VULKAN)
-#include <QMessageBox>
-#endif
 
 #include <sstream>
 
@@ -80,16 +79,15 @@ static bool loadXrFunction(XrInstance instance, const char* name, PFN_xrVoidFunc
 }
 
 OpenXrContext::OpenXrContext() {
-#if defined(HAVE_VULKAN)
-    _isSupported = false;
-    qCCritical(xr_context_cat, "OpenXR is not supported on the Vulkan backend yet.");
-    QMessageBox::critical(nullptr, "OpenXR", "OpenXR is not supported on the Vulkan backend yet.");
-#else
-    _isSupported = initPreGraphics();
-    if (!_isSupported) {
-        qCWarning(xr_context_cat, "OpenXR is not supported.");
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        _isSupported = false;
+        qCDebug(xr_context_cat, "OpenXR is not supported on the Vulkan backend yet.");
+    } else {
+        _isSupported = initPreGraphics();
+        if (!_isSupported) {
+            qCWarning(xr_context_cat, "OpenXR is not supported.");
+        }
     }
-#endif
 }
 
 OpenXrContext::~OpenXrContext() {
@@ -104,10 +102,10 @@ OpenXrContext::~OpenXrContext() {
 }
 
 bool OpenXrContext::initInstance() {
-#if defined(HAVE_VULKAN)
     // VKTODO
-    return false;
-#else
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        return false;
+    }
     uint32_t count = 0;
     XrResult result = xrEnumerateInstanceExtensionProperties(nullptr, 0, &count, nullptr);
 
@@ -248,7 +246,6 @@ bool OpenXrContext::initInstance() {
     xrStringToPath(_instance, "/interaction_profiles/htc/vive_controller", &_viveControllerPath);
 
     return true;
-#endif
 }
 
 bool OpenXrContext::initSystem() {
@@ -437,14 +434,13 @@ bool OpenXrContext::initSystem() {
 }
 
 bool OpenXrContext::initGraphics() {
-#if defined(HAVE_VULKAN)
     // VKTODO
-    return false;
-#else
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        return false;
+    }
     XrGraphicsRequirementsOpenGLKHR requirements = { .type = XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_KHR };
     XrResult result = pfnGetOpenGLGraphicsRequirementsKHR(_instance, _systemId, &requirements);
     return xrCheck(_instance, result, "Failed to get OpenGL graphics requirements!");
-#endif
 }
 
 bool OpenXrContext::requestExitSession() {
@@ -455,10 +451,10 @@ bool OpenXrContext::requestExitSession() {
 }
 
 bool OpenXrContext::initSession() {
-#if defined(HAVE_VULKAN)
     // VKTODO
-    return false;
-#else
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        return false;
+    }
     if (_session != XR_NULL_HANDLE) { return true; }
 
     XrSessionCreateInfo info = {
@@ -608,7 +604,6 @@ bool OpenXrContext::initSession() {
 
     XrResult result = xrCreateSession(_instance, &info, &_session);
     return xrCheck(_instance, result, "Failed to create session");
-#endif
 }
 
 bool OpenXrContext::initSpaces() {

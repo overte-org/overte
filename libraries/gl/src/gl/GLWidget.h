@@ -10,41 +10,22 @@
 #ifndef hifi_GLWidget_h
 #define hifi_GLWidget_h
 
-#include <QtWidgets/QWidget>
-
-namespace gl {
-    class Context;
-}
+#include "GraphicsWidget.h"
 
 class QOpenGLContext;
 
 /// customized canvas that simply forwards requests/events to the singleton application
-class GLWidget : public QWidget {
+class GLWidget : public GraphicsWidget {
     Q_OBJECT
-    
+
 public:
     GLWidget();
-    ~GLWidget();
-    int getDeviceWidth() const;
-    int getDeviceHeight() const;
-    QSize getDeviceSize() const { return QSize(getDeviceWidth(), getDeviceHeight()); }
-    QPaintEngine* paintEngine() const override;
-    void createContext(QOpenGLContext* shareContext = nullptr);
-    bool makeCurrent();
-    void doneCurrent();
-    void swapBuffers();
-    gl::Context* context() { return _context; }
-    QOpenGLContext* qglContext();
-    virtual QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
-
-protected:
-    virtual bool nativeEvent(const QByteArray &eventType, void *message, long *result) override;
-    virtual bool event(QEvent* event) override;
-    gl::Context* _context { nullptr };
-
-private:
-    QPaintEngine* _paintEngine { nullptr };
-    bool _vsyncSupported { false };
+    ~GLWidget() override;
+    void createContext(QOpenGLContext* shareContext = nullptr) override;
+    bool makeCurrent() override;
+    void doneCurrent() override;
+    void swapBuffers() override;
+    QOpenGLContext* qglContext() override;
 };
 
 #endif // hifi_GLCanvas_h

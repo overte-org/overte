@@ -120,15 +120,9 @@ void Application::showDisplayPluginsTools(bool show) {
     DependencyManager::get<DialogsManager>()->hmdTools(show);
 }
 
-#ifdef USE_GL
-GLWidget* Application::getPrimaryWidget() {
+GraphicsWidget* Application::getPrimaryWidget() {
     return _primaryWidget;
 }
-#else
-VKWidget* Application::getPrimaryWidget() {
-    return _primaryWidget;
-}
-#endif
 
 MainWindow* Application::getPrimaryWindow() {
     return getWindow();
@@ -158,10 +152,8 @@ bool Application::hasFocus() const {
 void Application::setFocus() {
     // Note: Windows doesn't allow a user focus to be taken away from another application. Instead, it changes the color of and
     // flashes the taskbar icon.
-#ifdef USE_GL
     auto window = qApp->getWindow();
-    window->activateWindow(); //VKTODO
-#endif
+    window->activateWindow();
 }
 
 void Application::raise() {
@@ -1339,9 +1331,7 @@ void Application::toggleTabletUI(bool shouldOpen) const {
 
         if (!HMD->getShouldShowTablet()) {
             DependencyManager::get<Keyboard>()->setRaised(false);
-#ifdef USE_GL
-            _window->activateWindow(); //VKTODO
-#endif
+            _window->activateWindow();
             auto tablet = DependencyManager::get<TabletScriptingInterface>()->getTablet(SYSTEM_TABLET);
             tablet->unfocus();
         }

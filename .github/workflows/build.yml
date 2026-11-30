@@ -59,7 +59,7 @@ jobs:
     needs: check_if_new_nightly_commit
     if: ${{ needs.check_if_new_nightly_commit.outputs.skip_nightly_build != 'True' }}
 
-    name: "${{matrix.job_name_prefix}}${{matrix.os}}, ${{matrix.rendering_backend}}, ${{matrix.arch}}, ${{matrix.cmake_build_type}}"
+    name: "${{matrix.job_name_prefix}}${{matrix.os}}, ${{matrix.arch}}, ${{matrix.cmake_build_type}}"
     strategy:
       matrix:
         include:
@@ -71,39 +71,20 @@ jobs:
             arch: x86_64
             cmake_build_type: RelWithDebInfo
             qt_source: source  # Which Qt Conan package to use. `system`, `source`, or `aqt`.
-            rendering_backend: OpenGL  # Which OVERTE_RENDERING_BACKEND to build.
-          - id: ubuntu-opengl-amd64
+          - id: ubuntu-amd64
             os: Ubuntu 22.04
             image: docker.io/overte/overte-full-build:2026-11-29-ubuntu-22.04-amd64  # Container image used for building. Built from /tools/ci-script/linux-ci/Dockerfile_x
             runner: depot-ubuntu-24.04-16
             arch: amd64
             cmake_build_type: RelWithDebInfo
             qt_source: source
-            rendering_backend: OpenGL
-          - id: ubuntu-vulkan-amd64
-            os: Ubuntu 22.04
-            image: docker.io/overte/overte-full-build:2026-11-29-ubuntu-22.04-amd64
-            runner: depot-ubuntu-24.04-16
-            arch: amd64
-            cmake_build_type: RelWithDebInfo
-            qt_source: source
-            rendering_backend: Vulkan
-          - id: ubuntu-opengl-aarch64
+          - id: ubuntu-aarch64
             os: Ubuntu 22.04
             image: docker.io/overte/overte-full-build:2026-11-29-ubuntu-22.04-aarch64
             runner: depot-ubuntu-24.04-arm-16
             arch: aarch64
             cmake_build_type: RelWithDebInfo
             qt_source: source
-            rendering_backend: OpenGL
-          - id: ubuntu-vulkan-aarch64
-            os: Ubuntu 22.04
-            image: docker.io/overte/overte-full-build:2026-11-29-ubuntu-22.04-aarch64
-            runner: depot-ubuntu-24.04-arm-16
-            arch: aarch64
-            cmake_build_type: RelWithDebInfo
-            qt_source: source
-            rendering_backend: Vulkan
           - id: codechecker
             os: Ubuntu 22.04
             image: docker.io/overte/overte-full-build:2026-11-29-ubuntu-22.04-amd64
@@ -112,7 +93,6 @@ jobs:
             arch: amd64
             cmake_build_type: Debug
             qt_source: source
-            rendering_backend: OpenGL
             job_name_prefix: 'CodeChecker '
       fail-fast: false
     runs-on: ${{matrix.runner}}
@@ -251,9 +231,9 @@ jobs:
       shell: bash
       run: |
         if [[ "${{ matrix.os }}" =~ "Windows" ]]; then
-          cmake --preset conan-default -DOVERTE_RENDERING_BACKEND=${{ matrix.rendering_backend }} -DOVERTE_RELEASE_NUMBER=$OVERTE_RELEASE_NUMBER -DOVERTE_GIT_COMMIT_SHORT=$GIT_COMMIT_SHORT -DOVERTE_RELEASE_TYPE=$OVERTE_RELEASE_TYPE -DOVERTE_BACKTRACE_URL=$OVERTE_BACKTRACE_URL -DOVERTE_BACKTRACE_TOKEN=$OVERTE_BACKTRACE_TOKEN -DOVERTE_USE_SENTRY=true $CMAKE_EXTRA
+          cmake --preset conan-default -DOVERTE_RELEASE_NUMBER=$OVERTE_RELEASE_NUMBER -DOVERTE_GIT_COMMIT_SHORT=$GIT_COMMIT_SHORT -DOVERTE_RELEASE_TYPE=$OVERTE_RELEASE_TYPE -DOVERTE_BACKTRACE_URL=$OVERTE_BACKTRACE_URL -DOVERTE_BACKTRACE_TOKEN=$OVERTE_BACKTRACE_TOKEN -DOVERTE_USE_SENTRY=true $CMAKE_EXTRA
         else
-          cmake --preset conan-${CMAKE_BUILD_TYPE,,} -DOVERTE_RENDERING_BACKEND=${{ matrix.rendering_backend }} -DOVERTE_RELEASE_NUMBER=$OVERTE_RELEASE_NUMBER -DOVERTE_GIT_COMMIT_SHORT=$GIT_COMMIT_SHORT -DOVERTE_RELEASE_TYPE=$OVERTE_RELEASE_TYPE -DOVERTE_BACKTRACE_URL=$OVERTE_BACKTRACE_URL -DOVERTE_BACKTRACE_TOKEN=$OVERTE_BACKTRACE_TOKEN -DOVERTE_USE_SENTRY=true $CMAKE_EXTRA
+          cmake --preset conan-${CMAKE_BUILD_TYPE,,} -DOVERTE_RELEASE_NUMBER=$OVERTE_RELEASE_NUMBER -DOVERTE_GIT_COMMIT_SHORT=$GIT_COMMIT_SHORT -DOVERTE_RELEASE_TYPE=$OVERTE_RELEASE_TYPE -DOVERTE_BACKTRACE_URL=$OVERTE_BACKTRACE_URL -DOVERTE_BACKTRACE_TOKEN=$OVERTE_BACKTRACE_TOKEN -DOVERTE_USE_SENTRY=true $CMAKE_EXTRA
         fi
 
     - name: Run CodeChecker static analysis

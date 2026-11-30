@@ -15,11 +15,7 @@
 #include <mutex>
 
 #include <QtGlobal>
-#include <QtCore/QMimeData>
-#include <QtCore/QUrl>
-#include <QtCore/QCoreApplication>
 
-#include <QtGui/QKeyEvent>
 #include <QtGui/QPaintEngine>
 #include <QtGui/QWindow>
 
@@ -28,35 +24,17 @@
 
 class GLPaintEngine : public QPaintEngine {
     bool begin(QPaintDevice *pdev) override { return true; }
-    bool end() override { return true; } 
+    bool end() override { return true; }
     void updateState(const QPaintEngineState &state) override { }
     void drawPixmap(const QRectF &r, const QPixmap &pm, const QRectF &sr) override { }
     Type type() const override { return OpenGL2; }
 };
 
-GLWidget::GLWidget() {
-    setAttribute(Qt::WA_AcceptTouchEvents);
-    setAttribute(Qt::WA_NativeWindow);
-    setAttribute(Qt::WA_PaintOnScreen);
-    setAttribute(Qt::WA_NoSystemBackground);
-    setAttribute(Qt::WA_InputMethodEnabled);
-    setAutoFillBackground(false);
-    grabGesture(Qt::PinchGesture);
-    setAcceptDrops(true);
+GLWidget::GLWidget() : GraphicsWidget() {
     _paintEngine = new GLPaintEngine();
 }
 
 GLWidget::~GLWidget() {
-    delete _paintEngine;
-    _paintEngine = nullptr;
-}
-
-int GLWidget::getDeviceWidth() const {
-    return width() * (windowHandle() ? (float)windowHandle()->devicePixelRatio() : 1.0f);
-}
-
-int GLWidget::getDeviceHeight() const {
-    return height() * (windowHandle() ? (float)windowHandle()->devicePixelRatio() : 1.0f);
 }
 
 void GLWidget::createContext(QOpenGLContext* shareContext) {
@@ -83,73 +61,4 @@ QOpenGLContext* GLWidget::qglContext() {
 
 void GLWidget::doneCurrent() {
     _context->doneCurrent();
-}
-
-QVariant GLWidget::inputMethodQuery(Qt::InputMethodQuery query) const {
-    // TODO: for now we just use top left corner for an IME popup location, but in the future its position could be calculated
-    // for a given entry field.
-    if (query == Qt::ImCursorRectangle) {
-        int x = 50;
-        int y = 50;
-        return QRect(x, y, 10, 10);
-    }
-    return QWidget::inputMethodQuery(query);
-}
-
-bool GLWidget::event(QEvent* event) {
-    switch (event->type()) {
-        case QEvent::MouseMove:
-        case QEvent::MouseButtonPress:
-        case QEvent::MouseButtonRelease:
-        case QEvent::MouseButtonDblClick:
-        case QEvent::KeyPress:
-        case QEvent::KeyRelease:
-        case QEvent::FocusIn:
-        case QEvent::FocusOut:
-        case QEvent::Resize:
-        case QEvent::TouchBegin:
-        case QEvent::TouchEnd:
-        case QEvent::TouchUpdate:
-        case QEvent::Gesture:
-        case QEvent::Wheel:
-        case QEvent::DragEnter:
-        case QEvent::Drop:
-            if (QCoreApplication::sendEvent(QCoreApplication::instance(), event)) {
-                return true;
-            }
-            break;
-        case QEvent::InputMethod:
-            if (QCoreApplication::sendEvent(QCoreApplication::instance(), event)) {
-                return true;
-            }
-            break;
-        case QEvent::InputMethodQuery:
-            if (QCoreApplication::sendEvent(QCoreApplication::instance(), event)) {
-                return true;
-            }
-            break;
-
-        default:
-            break;
-    }
-    return QWidget::event(event);
-}
-
-bool GLWidget::nativeEvent(const QByteArray &eventType, void *message, long *result) {
-#ifdef Q_OS_WIN32
-    MSG* win32message = static_cast<MSG*>(message);
-    switch (win32message->message) {
-        case WM_ERASEBKGND:
-            *result = 1L;
-            return TRUE;
-
-        default: 
-            break;
-    }
-#endif
-    return QWidget::nativeEvent(eventType, message, result);
-}
-
-QPaintEngine* GLWidget::paintEngine() const {
-    return _paintEngine;
 }

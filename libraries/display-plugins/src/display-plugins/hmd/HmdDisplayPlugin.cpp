@@ -21,11 +21,7 @@
 #include <GLMHelpers.h>
 #include <ui-plugins/PluginContainer.h>
 #include <CursorManager.h>
-#ifdef USE_GL
-#include <gl/GLWidget.h>
-#else
-#include <vk/VKWidget.h>
-#endif
+#include <gl/GraphicsWidget.h>
 #include <shared/NsightHelpers.h>
 #include <gpu/Context.h>
 #include <gpu/gl/GLBackend.h>
