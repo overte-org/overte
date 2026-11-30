@@ -1053,11 +1053,12 @@ void CharacterController::updateState() {
                 if (_comfortFlyingAllowed && jumpButtonPressed) {
                     if (now - _jumpDoubleTapStartTime < DOUBLE_TAP_TO_STOP_FLYING_PERIOD) {
                         isDoubleTap = true;
-                        _jumpDoubleTapStartTime = 0; // Prevent triple tap
+                        _jumpDoubleTapStartTime = 0;
                         // Need to set this, otherwise the "midair jump button" branch inside State::InAir will trigger instantly
                         _takeoffJumpButtonID = _jumpButtonDownIndex;
+                    } else {
+                        _jumpDoubleTapStartTime = now;
                     }
-                    _jumpDoubleTapStartTime = now;
                 }
 
                 if (!_zoneFlyingAllowed) {
