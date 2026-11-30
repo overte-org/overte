@@ -117,7 +117,8 @@ CharacterController::CharacterController(const FollowTimePerType& followTimeRema
     _rayHitStartTime = 0;
     _takeoffToInAirStartTime = 0;
     _jumpButtonDownStartTime = 0;
-    _jumpButtonDownCount = 0;
+    _jumpDoubleTapStartTime = 0;
+    _jumpButtonDownIndex = 0;
     _followTime = 0.0f;
     _followLinearDisplacement = btVector3(0, 0, 0);
     _followAngularDisplacement = btQuaternion::getIdentity();
@@ -930,6 +931,7 @@ void CharacterController::updateState() {
     const quint64 TAKE_OFF_TO_IN_AIR_PERIOD = 5 * MSECS_PER_SECOND; // Originally 250 ms
     const btScalar MIN_HOVER_HEIGHT = _scaleFactor * DEFAULT_AVATAR_MIN_HOVER_HEIGHT;
     const quint64 JUMP_TO_HOVER_PERIOD = _scaleFactor < 1.0f ? _scaleFactor * 500 * MSECS_PER_SECOND : 500 * MSECS_PER_SECOND; // Originally 1100 ms
+    const quint64 DOUBLE_TAP_TO_STOP_FLYING_PERIOD = 500 * MSECS_PER_SECOND; // TODO: maybe expose a setting for this
 
     // scan for distant floor
     // rayStart is at center of bottom sphere
@@ -963,10 +965,12 @@ void CharacterController::updateState() {
 
     // record a time stamp when the jump button was first pressed.
     bool jumpButtonHeld = _pendingFlags & PENDING_FLAG_JUMP;
+    bool jumpButtonPressed = false;
     if ((_previousFlags & PENDING_FLAG_JUMP) != (_pendingFlags & PENDING_FLAG_JUMP)) {
         if (_pendingFlags & PENDING_FLAG_JUMP) {
             _jumpButtonDownStartTime = now;
-            _jumpButtonDownCount++;
+            _jumpButtonDownIndex++;
+            jumpButtonPressed = true;
         }
     }
 
@@ -997,8 +1001,8 @@ void CharacterController::updateState() {
                     } else {
                        SET_STATE(State::InAir, "falling");
                     }
-                } else if (_pendingFlags & PENDING_FLAG_JUMP && _jumpButtonDownCount != _takeoffJumpButtonID) {
-                    _takeoffJumpButtonID = _jumpButtonDownCount;
+                } else if (_pendingFlags & PENDING_FLAG_JUMP && _jumpButtonDownIndex != _takeoffJumpButtonID) {
+                    _takeoffJumpButtonID = _jumpButtonDownIndex;
                     _takeoffToInAirStartTime = now;
                     SET_STATE(State::Takeoff, "jump pressed");
                 } else if (rayHasHit && !_hasSupport && _floorDistance > GROUND_TO_FLY_THRESHOLD) {
@@ -1030,8 +1034,8 @@ void CharacterController::updateState() {
                         desiredVelocity = btVector3(0.0f, 0.0f, 0.0f);
                     }
                     bool vertTargetSpeedIsNonZero = desiredVelocity.dot(_currentUp) > MIN_TARGET_SPEED;
-                    if (_comfortFlyingAllowed && (jumpButtonHeld || vertTargetSpeedIsNonZero) && (_takeoffJumpButtonID != _jumpButtonDownCount)) {
-                        SET_STATE(State::Hover, "double jump button");
+                    if (_comfortFlyingAllowed && (jumpButtonHeld || vertTargetSpeedIsNonZero) && (_takeoffJumpButtonID != _jumpButtonDownIndex)) {
+                        SET_STATE(State::Hover, "midair jump button");
                     } else if (_comfortFlyingAllowed && (jumpButtonHeld || vertTargetSpeedIsNonZero) && (now - _jumpButtonDownStartTime) > JUMP_TO_HOVER_PERIOD) {
                         SET_STATE(State::Hover, "jump button held");
                     } else if (_hoverWhenUnsupported && ((!rayHasHit && !_hasSupport) || _floorDistance > _scaleFactor * DEFAULT_AVATAR_FALL_HEIGHT)) {
@@ -1044,10 +1048,24 @@ void CharacterController::updateState() {
             case State::Hover: {
                 btScalar horizontalSpeed = (velocity - velocity.dot(_currentUp) * _currentUp).length();
                 bool flyingFast = horizontalSpeed > (MAX_WALKING_SPEED * 0.75f);
+                
+                bool isDoubleTap = false;
+                if (_comfortFlyingAllowed && jumpButtonPressed) {
+                    if (now - _jumpDoubleTapStartTime < DOUBLE_TAP_TO_STOP_FLYING_PERIOD) {
+                        isDoubleTap = true;
+                        _jumpDoubleTapStartTime = 0; // Prevent triple tap
+                        // Need to set this, otherwise the "midair jump button" branch inside State::InAir will trigger instantly
+                        _takeoffJumpButtonID = _jumpButtonDownIndex;
+                    }
+                    _jumpDoubleTapStartTime = now;
+                }
+
                 if (!_zoneFlyingAllowed) {
                     SET_STATE(State::InAir, "zone flying not allowed");
                 } else if (!_comfortFlyingAllowed && (rayHasHit || _hasSupport || _floorDistance < FLY_TO_GROUND_THRESHOLD)) {
                     SET_STATE(State::InAir, "comfort flying not allowed");
+                } else if (isDoubleTap) {
+                    SET_STATE(State::InAir, "double jump button");
                 } else if ((_floorDistance < MIN_HOVER_HEIGHT) && !jumpButtonHeld && !flyingFast) {
                     SET_STATE(State::InAir, "near ground");
                 } else if (((_floorDistance < FLY_TO_GROUND_THRESHOLD) || _hasSupport) && !flyingFast) {
