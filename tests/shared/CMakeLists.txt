@@ -23,13 +23,16 @@ macro (setup_testcase_dependencies)
 
     add_dependencies(${TARGET_NAME} test_resources)
 
+    # Create a fake plugin directory. The test has no plugins, but it allows testing plugin path.
+    add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/plugins )
+
     # Create a fake FHS structure. The FHS auto-detection detects the layout based on the location of the binary, so to test
     # that we just need to make this structure and copy the test into it.
-
     add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/fhs/usr/bin )
     add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/fhs/etc/overte )
     add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/fhs/var/run/overte )
     add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/fhs/usr/lib/overte )
+    add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/fhs/usr/lib/overte/plugins )
     add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/fhs/usr/share/overte )
     add_custom_command(TARGET shared-PathUtilsTests POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_BINARY_DIR}/shared-PathUtilsTests ${CMAKE_CURRENT_BINARY_DIR}/fhs/usr/bin/ )
 

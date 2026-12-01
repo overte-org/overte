@@ -42,3 +42,11 @@ void PathUtilsTests::testRccPaths() {
 
 }
 
+void PathUtilsTests::testPluginsPath() {
+    QString result = PathUtils::getPluginsPath();
+    QVERIFY(!result.isEmpty());
+
+    QFileInfo fi(result);
+    QVERIFY(fi.exists());
+    QVERIFY(fi.isDir());
+}
