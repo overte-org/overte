@@ -396,17 +396,6 @@ QString PathUtils::getInstanceName() {
     return _instance_name;
 }
 
-//void PathUtils::setInstanceName(const QString &name) {
-//    std::lock_guard<std::mutex> guard(_lock);
-//    qInfo() << "Instance name set to" << name;
-//    _instance_name = name;
-//}
-
-void PathUtils::setResourcesPath(const QString &dir) {
-    std::lock_guard<std::mutex> guard(_lock);
-    _server_resources_path = dir;
-}
-
 QString PathUtils::getDataPath() {
     std::lock_guard<std::mutex> guard(_lock);
     QDir data_dir(QStandardPaths::writableLocation(QStandardPaths::DataLocation));
