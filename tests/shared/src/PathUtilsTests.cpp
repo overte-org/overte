@@ -15,11 +15,15 @@
 
 QTEST_MAIN(PathUtilsTests)
 
-void PathUtilsTests::initTestCase() {
-    QCoreApplication::setApplicationName("PathUtilsTests");
-    QCoreApplication::setOrganizationName("Overte");
-    QCoreApplication::setOrganizationDomain("overte.org");
+const QString TEST_ORG_NAME = "OverteTestOrg";
+const QString TEST_APP_NAME = "PathUtilsTests";
+const QString TEST_ORG_DOMAIN = "overte.org";
 
+
+void PathUtilsTests::initTestCase() {
+    QCoreApplication::setApplicationName(TEST_APP_NAME);
+    QCoreApplication::setOrganizationName(TEST_ORG_NAME);
+    QCoreApplication::setOrganizationDomain(TEST_ORG_DOMAIN);
 
     QVERIFY(PathUtils::initialize());
 }
