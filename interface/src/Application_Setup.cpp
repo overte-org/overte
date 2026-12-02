@@ -132,6 +132,7 @@
 #include "DiscoverabilityManager.h"
 #include "FileDialogHelper.h"
 #include "GLCanvas.h"
+#include "VKCanvas.h"
 #include "InterfaceDynamicFactory.h"
 #include "InterfaceLogging.h"
 #include "InterfaceParentFinder.h"
@@ -140,9 +141,7 @@
 #include "Menu.h"
 #include "CPUIdent.h"
 #include "ResourceRequestObserver.h"
-#ifndef USE_GL
 #include "vk/VKWindow.h"
-#endif
 #if defined(Q_OS_MAC) || defined(Q_OS_WIN)
 #include "SpeechRecognizer.h"
 #endif
@@ -775,20 +774,20 @@ void Application::initialize(const QCommandLineParser &parser) {
     // setDefaultFormat has no effect after the platform window has been created, so call it here.
     QSurfaceFormat::setDefaultFormat(getDefaultOpenGLSurfaceFormat());
 
-#ifdef USE_GL
-    _primaryWidget = new GLCanvas();
-    getApplicationCompositor().setRenderingWidget(_primaryWidget);
-    _window->setCentralWidget(_primaryWidget);
-#else
-    _primaryWidget = new VKCanvas();
-    _vkWindowWrapper = QWidget::createWindowContainer(_vkWindow);
-    _vkWindowWrapper->setFocusProxy(_primaryWidget);
-    _vkWindowWrapper->setFocusPolicy(Qt::StrongFocus);
-    getApplicationCompositor().setRenderingWidget(_primaryWidget);
-    _primaryWidget->setParent(_vkWindowWrapper);
-    _vkWindow->_primaryWidget = _primaryWidget;
-    _window->setCentralWidget(_vkWindowWrapper);
-#endif
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        _primaryWidget = new VKCanvas();
+        _vkWindowWrapper = QWidget::createWindowContainer(_vkWindow);
+        _vkWindowWrapper->setFocusProxy(_primaryWidget);
+        _vkWindowWrapper->setFocusPolicy(Qt::StrongFocus);
+        getApplicationCompositor().setRenderingWidget(_primaryWidget);
+        _primaryWidget->setParent(_vkWindowWrapper);
+        _vkWindow->_primaryWidget = static_cast<VKWidget*>(_primaryWidget);
+        _window->setCentralWidget(_vkWindowWrapper);
+    } else {
+        _primaryWidget = new GLCanvas();
+        getApplicationCompositor().setRenderingWidget(_primaryWidget);
+        _window->setCentralWidget(_primaryWidget);
+    }
 
     _window->restoreGeometry();
     _window->setVisible(true);
@@ -796,9 +795,9 @@ void Application::initialize(const QCommandLineParser &parser) {
     _primaryWidget->setFocusPolicy(Qt::StrongFocus);
     _primaryWidget->setFocus();
 
-#ifndef USE_GL
-    _primaryWidget->_mainWindow = _vkWindow;
-#endif
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        static_cast<VKWidget*>(_primaryWidget)->_mainWindow = _vkWindow;
+    }
 
     showCursor(Cursor::Manager::lookupIcon(_preferredCursor.get()));
 

@@ -28,9 +28,7 @@
 #include <gpu/Batch.h>
 #include <gpu/Context.h>
 #include <gpu/gl/GLBackend.h>
-#ifndef USE_GL
 #include <gpu/vk/VKBackend.h>
-#endif
 #include <display-plugins/DisplayPlugin.h>
 
 #include <display-plugins/CompositorHelper.h>
@@ -48,11 +46,7 @@ GraphicsEngine::GraphicsEngine() {
 GraphicsEngine::~GraphicsEngine() {
 }
 
-#ifdef USE_GL
-void GraphicsEngine::initializeGPU(GLWidget* primaryWidget) {
-#else
-void GraphicsEngine::initializeGPU(VKWidget* primaryWidget) {
-#endif
+void GraphicsEngine::initializeGPU(GraphicsWidget* primaryWidget) {
 
     _renderEventHandler = new RenderEventHandler(
         [this]() { return this->shouldPaint(); },
@@ -63,11 +57,11 @@ void GraphicsEngine::initializeGPU(VKWidget* primaryWidget) {
     // and the GPU backend will make things like the VAO which cannot be shared across
     // contexts
     primaryWidget->makeCurrent();
-#ifdef USE_GL
-    gpu::Context::init<gpu::gl::GLBackend>();
-#else
-    gpu::Context::init<gpu::vk::VKBackend>();
-#endif
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        gpu::Context::init<gpu::vk::VKBackend>();
+    } else {
+        gpu::Context::init<gpu::gl::GLBackend>();
+    }
     primaryWidget->makeCurrent();
     _gpuContext = std::make_shared<gpu::Context>();
 

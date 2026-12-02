@@ -18,6 +18,7 @@
 
 #include <PathUtils.h>
 #include <SharedUtil.h>
+#include <shared/GlobalAppProperties.h>
 #include <gpu/Context.h>
 #include <shaders/Shaders.h>
 #include <render/ShapePipeline.h>
@@ -86,15 +87,14 @@ gpu::TexturePointer AmbientOcclusionFramebuffer::getLinearDepthTexture() {
 }
 
 void AmbientOcclusionFramebuffer::allocate() {
+    const bool isVulkan = hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan;
 #if SSAO_BILATERAL_BLUR_USE_NORMAL    
     auto occlusionformat = gpu::Element{ gpu::VEC4, gpu::HALF, gpu::RGBA };
 #else
     // Format used on OpenGL is typically not supported on Vulkan and framebuffer creation will fail.
-#ifdef USE_GL
-    auto occlusionformat = gpu::Element{ gpu::VEC3, gpu::NUINT8, gpu::RGB };
-#else
-    auto occlusionformat = gpu::Element{ gpu::VEC4, gpu::NUINT8, gpu::RGBA };
-#endif
+    auto occlusionformat = isVulkan
+        ? gpu::Element{ gpu::VEC4, gpu::NUINT8, gpu::RGBA }
+        : gpu::Element{ gpu::VEC3, gpu::NUINT8, gpu::RGB };
 #endif
 
     //  Full frame
@@ -125,11 +125,9 @@ void AmbientOcclusionFramebuffer::allocate() {
         auto width = sideSize.x;
         auto height = sideSize.y;
     // Format used on OpenGL is typically not supported on Vulkan and framebuffer creation will fail.
-#ifdef USE_GL
-        auto format = gpu::Element{ gpu::VEC4, gpu::NINT2_10_10_10, gpu::RGBA };
-#else
-        auto format = gpu::Element{ gpu::VEC4, gpu::NINT8, gpu::RGBA };
-#endif
+    auto format = isVulkan
+        ? gpu::Element{ gpu::VEC4, gpu::NINT8, gpu::RGBA }
+        : gpu::Element{ gpu::VEC4, gpu::NINT2_10_10_10, gpu::RGBA };
         _normalTexture = gpu::Texture::createRenderBuffer(format, width, height, gpu::Texture::SINGLE_MIP,
                                                           Sampler(Sampler::FILTER_MIN_MAG_POINT, Sampler::WRAP_CLAMP));
         _normalFramebuffer = gpu::FramebufferPointer(gpu::Framebuffer::create("ssaoNormals"));

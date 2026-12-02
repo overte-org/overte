@@ -25,6 +25,7 @@
 #include <NumericalConstants.h>
 #include <ui-plugins/PluginContainer.h>
 #include <plugins/PluginManager.h>
+#include <shared/GlobalAppProperties.h>
 
 #include <ui/Menu.h>
 #include "../../interface/src/Menu.h"
@@ -96,10 +97,10 @@ std::string getOpenVrDeviceName() {
 }
 
 bool openVrSupported() {
-#if defined(HAVE_VULKAN)
-    qCDebug(displayplugins) << "OpenVR is not supported on the Vulkan backend.";
-    return false;
-#else
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        qCDebug(displayplugins) << "OpenVR is not supported on the Vulkan backend.";
+        return false;
+    }
     if (qApp->platformName().startsWith("wayland")) {
         qCDebug(displayplugins) << "OpenVR is not supported on Wayland. Use QT_QPA_PLATFORM=xcb to run Overte through XWayland.";
         return false;
@@ -108,7 +109,6 @@ bool openVrSupported() {
         static bool enableDebugOpenVR = QProcessEnvironment::systemEnvironment().contains(DEBUG_FLAG);
         return (enableDebugOpenVR || !isOculusPresent()) && vr::VR_IsHmdPresent();
     }
-#endif
 }
 
 QString getVrSettingString(const char* section, const char* setting) {

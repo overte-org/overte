@@ -384,10 +384,10 @@ VkStencilOpState Cache::getStencilOp(const gpu::State::StencilTest& stencil) {
     return result;
 }
 
-VkShaderModule Cache::getShaderModule(const vks::Context& context, const shader::Source& source) {
+VkShaderModule Cache::getShaderModule(const vks::Context& context, const shader::Source& source, shader::Dialect dialect) {
     auto itr = moduleMap.find(source.id);
     if (moduleMap.end() == itr) {
-        const auto& dialectSource = source.dialectSources.find(shader::Dialect::glsl450)->second;
+        const auto& dialectSource = source.dialectSources.find(dialect)->second;
         const auto& variantSource = dialectSource.variantSources.find(shader::Variant::Mono)->second;
         const auto& spirv = variantSource.spirv;
         VkShaderModule result;
@@ -402,7 +402,7 @@ VkShaderModule Cache::getShaderModule(const vks::Context& context, const shader:
     return itr->second;
 }
 
-const Cache::PipelineLayout& Cache::getPipeline(const vks::Context& context) {
+const Cache::PipelineLayout& Cache::getPipeline(const vks::Context& context, shader::Dialect dialect) {
     auto key = pipelineState.getKey(context);
     auto pipelineIterator = pipelineMap.find(key);
     if (pipelineIterator != pipelineMap.end()) {
@@ -439,14 +439,14 @@ const Cache::PipelineLayout& Cache::getPipeline(const vks::Context& context) {
             shaderStage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
             shaderStage.stage = VK_SHADER_STAGE_VERTEX_BIT;
             shaderStage.pName = "main";
-            shaderStage.module = getShaderModule(context, vertexShader);
+            shaderStage.module = getShaderModule(context, vertexShader, dialect);
         }
         {
             auto& shaderStage = builder.shaderStages[1];
             shaderStage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
             shaderStage.stage = VK_SHADER_STAGE_FRAGMENT_BIT;
             shaderStage.pName = "main";
-            shaderStage.module = getShaderModule(context, fragmentShader);
+            shaderStage.module = getShaderModule(context, fragmentShader, dialect);
         }
     }
 

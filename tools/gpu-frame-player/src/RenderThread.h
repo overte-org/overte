@@ -14,16 +14,13 @@
 #include <GenericThread.h>
 #include <shared/RateCounter.h>
 
-#ifdef USE_GL
 #include <gl/Config.h>
 #include <gl/Context.h>
 #include <gpu/gl/GLBackend.h>
-#else
 #include <vk/Config.h>
 #include <vk/Context.h>
 #include <gpu/vk/VKBackend.h>
 #include <vk/VulkanSwapChain.h>
-#endif
 
 class RenderThread : public GenericThread {
     using Parent = GenericThread;
@@ -31,9 +28,7 @@ public:
     QWindow* _window{ nullptr };
 
 
-#ifdef USE_GL
     gl::Context _context;
-#else
     vks::Context& _vkcontext{ vks::Context::get() };
     VkRenderPass _renderPass{VK_NULL_HANDLE};
     VulkanSwapChain _swapchain;
@@ -43,7 +38,6 @@ public:
 
     void setupFramebuffers();
     void setupRenderPass();
-#endif
 
     std::mutex _mutex;
     gpu::ContextPointer _gpuContext;  // initialized during window creation
@@ -65,11 +59,7 @@ public:
     void setup() override;
     bool process() override;
     void shutdown() override;
-#ifdef USE_GL
     void testGlTransfer();
-#else
-    //void testVkTransfer();
-#endif
     void submitFrame(const gpu::FramePointer& frame);
     void initialize(QWindow* window);
     void renderFrame(gpu::FramePointer& frame);

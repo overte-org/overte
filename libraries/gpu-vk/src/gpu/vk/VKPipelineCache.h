@@ -131,9 +131,9 @@ struct Cache {
 
     static VkStencilOpState getStencilOp(const gpu::State::StencilTest& stencil);
 
-    VkShaderModule getShaderModule(const vks::Context& context, const shader::Source& source);
+    VkShaderModule getShaderModule(const vks::Context& context, const shader::Source& source, shader::Dialect dialect);
 
-    const PipelineLayout& getPipeline(const vks::Context& context);
+    const PipelineLayout& getPipeline(const vks::Context& context, shader::Dialect dialect);
 };
 
 } }

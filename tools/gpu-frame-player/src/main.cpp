@@ -8,8 +8,12 @@
 
 #include <QtWidgets/QApplication>
 #include <QtCore/QSharedPointer>
+#include <QtCore/QString>
+
+#include <string>
 
 #include <shared/FileLogger.h>
+#include <shared/GlobalAppProperties.h>
 #include "PlayerWindow.h"
 
 Q_DECLARE_LOGGING_CATEGORY(gpu_player_logging)
@@ -24,6 +28,30 @@ static void setup() {
 }
 
 int main(int argc, char** argv) {
+    std::string apiString;
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == "--graphicsAPI" && i + 1 < argc) {
+            apiString = argv[i + 1];
+            break;
+        }
+    }
+    if (!apiString.empty()) {
+        if (apiString == "gl45") {
+            hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GL45);
+        } else if (apiString == "gl41") {
+            hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GL41);
+        } else if (apiString == "gles32") {
+            hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GLES32);
+        } else if (apiString == "vulkan") {
+            hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::Vulkan);
+        } else {
+            qWarning() << "Unknown graphics API specified, defaulting to GL4.5:" << QString::fromStdString(apiString);
+            hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GL45);
+        }
+    } else {
+        hifi::properties::setGraphicsAPI(hifi::properties::GraphicsAPI::GL45);
+    }
+
     setupHifiApplication("gpuFramePlayer");
 
     QApplication app(argc, argv);

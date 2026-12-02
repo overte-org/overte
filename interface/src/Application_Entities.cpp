@@ -183,9 +183,7 @@ bool Application::exportEntities(const QString& filename,
         }
 
         // restore the main window's active state
-#ifdef USE_GL
-        _window->activateWindow(); //VKTODO
-#endif
+        _window->activateWindow();
     }
 
     return success;

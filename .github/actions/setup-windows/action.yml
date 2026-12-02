@@ -70,3 +70,11 @@ runs:
     - name: Install Sentry-cli
       shell: bash
       run: curl -sL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION="3.6.0" sh
+    - name: Install Vulkan SDK
+      shell: pwsh
+      run: |
+        $version = (Invoke-RestMethod -Uri 'https://vulkan.lunarg.com/sdk/latest.json').windows
+        $url = "https://sdk.lunarg.com/sdk/download/$version/windows/vulkan-sdk.exe"
+        Invoke-WebRequest -Uri $url -OutFile vulkan-sdk.exe
+        Start-Process -FilePath '.\vulkan-sdk.exe' -ArgumentList '--accept-licenses','--default-answer','--confirm-command','install' -Wait
+        echo "VULKAN_SDK=C:\VulkanSDK\$version" >> $env:GITHUB_ENV

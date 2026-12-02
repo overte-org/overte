@@ -122,7 +122,7 @@ GPUIdent* GPUIdent::ensureQuery(const QString& vendor, const QString& renderer) 
     {
         UINT adapterNum = 0;
         IDXGIAdapter1* pAdapter = nullptr;
-        while (pFactory->EnumAdapters1(adapterNum, &pAdapter) != DXGI_ERROR_NOT_FOUND) {
+        while (pFactory->EnumAdapters1(adapterNum, &pAdapter) == S_OK) {
 
             // Found an adapter, get descriptor
             DXGI_ADAPTER_DESC1 adapterDesc;
@@ -143,9 +143,9 @@ GPUIdent* GPUIdent::ensureQuery(const QString& vendor, const QString& renderer) 
 
 
             UINT outputNum = 0;
-            IDXGIOutput * pOutput;
+            IDXGIOutput* pOutput = nullptr;
             bool hasOutputConnectedToDesktop = false;
-            while (pAdapter->EnumOutputs(outputNum, &pOutput) != DXGI_ERROR_NOT_FOUND) {
+            while (pAdapter->EnumOutputs(outputNum, &pOutput) == S_OK) {
 
                 // FOund an output attached to the adapter, get descriptor
                 DXGI_OUTPUT_DESC outputDesc;

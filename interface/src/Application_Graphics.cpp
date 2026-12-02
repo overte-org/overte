@@ -36,6 +36,7 @@
 #include <scripting/PlatformInfoScriptingInterface.h>
 #include <scripting/RenderScriptingInterface.h>
 #include <scripting/TTSScriptingInterface.h>
+#include <shared/GlobalAppProperties.h>
 #include <Tooltip.h>
 #include <ui/AddressBarDialog.h>
 #include <ui/Keyboard.h>
@@ -46,9 +47,7 @@
 #include <ui/TabletScriptingInterface.h>
 #include <ui/types/ContextAwareProfile.h>
 #include <ui/UpdateDialog.h>
-#ifndef USE_GL
 #include <vk/VKWindow.h>
-#endif
 
 #include "DeadlockWatchdog.h"
 #include "GLCanvas.h"
@@ -80,11 +79,9 @@ void Application::initializeGL() {
         _isGLInitialized = true;
     }
 
-#ifdef USE_GL
-    _primaryWidget->windowHandle()->setFormat(getDefaultOpenGLSurfaceFormat());
-#else
-    //_primaryWidget->windowHandle()->setFormat(getDefaultOpenGLSurfaceFormat()); // VKTODO
-#endif
+    if (hifi::properties::getGraphicsAPI() != hifi::properties::GraphicsAPI::Vulkan) {
+        _primaryWidget->windowHandle()->setFormat(getDefaultOpenGLSurfaceFormat());
+    }
 
     // When loading QtWebEngineWidgets, it creates a global share context on startup.
     // We have to account for this possibility by checking here for an existing
@@ -179,7 +176,7 @@ void Application::initializeGL() {
     _primaryWidget->makeCurrent();
     glClearColor(0.2f, 0.2f, 0.2f, 1);
     glClear(GL_COLOR_BUFFER_BIT);
-    _primaryWidget->swapBuffers(); //VKTODO
+    _primaryWidget->swapBuffers();
 
     _graphicsEngine->initializeGPU(_primaryWidget);
 }
@@ -325,11 +322,11 @@ void Application::initializeUi() {
     setupPreferences();
 
 #if !defined(DISABLE_QML)
-#ifdef USE_GL
-    _primaryWidget->installEventFilter(offscreenUi.data());
-#else
-    _vkWindow->installEventFilter(offscreenUi.data()); //VKTODO
-#endif
+    if (hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan) {
+        _vkWindow->installEventFilter(offscreenUi.data());
+    } else {
+        _primaryWidget->installEventFilter(offscreenUi.data());
+    }
     offscreenUi->setMouseTranslator([=, this](const QPointF& pt) {
         QPointF result = pt;
         auto displayPlugin = getActiveDisplayPlugin();

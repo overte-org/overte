@@ -278,6 +278,10 @@ void VKBackend::executeFrame(const FramePointer& frame) {
 void VKBackend::render(const Batch& batch) {
     using namespace vks::debugutils;
 
+    if (!_currentFrame) {
+        return;
+    }
+
     const auto& commandBuffer = _currentCommandBuffer;
 
     _transform._skybox = _stereo._skybox = batch.isSkyboxEnabled();
@@ -1405,7 +1409,7 @@ void VKBackend::renderPassDraw(const Batch& batch) {
             updateRenderPass();
 
             bool hasPipelineChanged{ false };
-            const auto &layout = _cache.getPipeline(_context);
+            const auto &layout = _cache.getPipeline(_context, getShaderDialect());
             if (layout.pipeline != currentPipeline) {
                 vkCmdBindPipeline(_currentCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, layout.pipeline);
                 currentPipeline = layout.pipeline;
@@ -1966,7 +1970,7 @@ void VKBackend::FrameData::addGlUniform(size_t size, const void* data, size_t co
     }
     _glUniformData.resize(newSizeAligned);
     memcpy(_glUniformData.data()+_glUniformBufferPosition, data, size);
-    _glUniformOffsetMap.insert({commandIndex, _glUniformBufferPosition});
+    _glUniformOffsetMap.insert({(int)commandIndex, _glUniformBufferPosition});
     _glUniformBufferPosition = newSizeAligned;
 }
 

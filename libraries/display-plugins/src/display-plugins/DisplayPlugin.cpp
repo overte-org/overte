@@ -7,7 +7,11 @@
 //
 #include "DisplayPlugin.h"
 
+#include <vector>
+
 #include <plugins/PluginManager.h>
+
+#include <shared/GlobalAppProperties.h>
 
 #include "NullDisplayPlugin.h"
 #include "stereo/SideBySideStereoDisplayPlugin.h"
@@ -24,36 +28,31 @@ const QString& DisplayPlugin::MENU_PATH() {
 #if !defined(CUSTOM_DISPLAY_PLUGINS)
 // TODO migrate to a DLL model where plugins are discovered and loaded at runtime by the PluginManager class
 DisplayPluginList getDisplayPlugins() {
-    DisplayPlugin* PLUGIN_POOL[] = {
-#ifdef USE_GL
-        new Basic2DWindowOpenGLDisplayPlugin(),
-#else
-        new VulkanDisplayPlugin(),
-#endif
-        new DebugHmdDisplayPlugin(),
+    std::vector<DisplayPlugin*> pluginPool;
+    pluginPool.push_back(new Basic2DWindowOpenGLDisplayPlugin());
+    pluginPool.push_back(new VulkanDisplayPlugin());
+    pluginPool.push_back(new DebugHmdDisplayPlugin());
 #ifdef DEBUG
-        new NullDisplayPlugin(),
+    pluginPool.push_back(new NullDisplayPlugin());
 #endif
 
 #if !defined(Q_OS_ANDROID)
-        // Stereo modes
-        // VKTODO: Add stereo support for Vulkan.
-#if USE_GL
+    // VKTODO: Add stereo support for Vulkan.
+    if (hifi::properties::getGraphicsAPI() != hifi::properties::GraphicsAPI::Vulkan) {
         // SBS left/right
-        new SideBySideStereoDisplayPlugin(),
+        pluginPool.push_back(new SideBySideStereoDisplayPlugin());
         // Interleaved left/right
-        new InterleavedStereoDisplayPlugin(),
+        pluginPool.push_back(new InterleavedStereoDisplayPlugin());
+    }
 #endif
-#endif        
-        nullptr
-    };
 
     DisplayPluginList result;
-    for (int i = 0; PLUGIN_POOL[i]; ++i) {
-        DisplayPlugin * plugin = PLUGIN_POOL[i];
+    for (DisplayPlugin* plugin : pluginPool) {
         if (plugin->isSupported()) {
             plugin->init();
             result.push_back(DisplayPluginPointer(plugin));
+        } else {
+            delete plugin;
         }
     }
     return result;

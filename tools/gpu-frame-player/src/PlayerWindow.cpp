@@ -18,17 +18,16 @@
 
 #include <gpu/FrameIO.h>
 
+#include <shared/GlobalAppProperties.h>
+
 //#define FRAME_PLAYER_TRACING
 
 PlayerWindow::PlayerWindow() {
     installEventFilter(this);
     setFlags(Qt::MSWindowsOwnDC | Qt::Window | Qt::Dialog | Qt::WindowMinMaxButtonsHint | Qt::WindowTitleHint);
 
-#ifdef USE_GL
-    setSurfaceType(QSurface::OpenGLSurface);
-#else
-    setSurfaceType(QSurface::VulkanSurface);
-#endif
+    setSurfaceType(hifi::properties::getGraphicsAPI() == hifi::properties::GraphicsAPI::Vulkan
+        ? QSurface::VulkanSurface : QSurface::OpenGLSurface);
 
     setGeometry(QRect(QPoint(), QSize(800, 600)));
     create();
@@ -77,9 +76,9 @@ void PlayerWindow::keyPressEvent(QKeyEvent* event) {
             return;
 
         case Qt::Key_F3:
-#ifdef USE_GL
-            _renderThread.testGlTransfer();
-#endif
+            if (hifi::properties::getGraphicsAPI() != hifi::properties::GraphicsAPI::Vulkan) {
+                _renderThread.testGlTransfer();
+            }
             return;
 
         case Qt::Key_F4:

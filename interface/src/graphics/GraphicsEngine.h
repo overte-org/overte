@@ -11,11 +11,7 @@
 #define hifi_GraphicsEngine_h
 
 #include <gl/OffscreenGLCanvas.h>
-#ifdef USE_GL
-#include <gl/GLWidget.h>
-#else
-#include <vk/VKWidget.h>
-#endif
+#include <gl/GraphicsWidget.h>
 #include <qmutex.h>
 
 #include <render/Engine.h>
@@ -52,23 +48,13 @@ public:
     GraphicsEngine();
     ~GraphicsEngine();
 
-#ifdef USE_GL
     /**
      * Creates render event handler, rendering backend and context.
      * Initializes compiling the basic set of shaders if needed.
      *
      * @param primaryWidget Widget containing 3D view on the main window.
      */
-    void initializeGPU(GLWidget*  primaryWidget);
-#else
-    /**
-     * Creates render event handler, rendering backend and context.
-     * Initializes compiling the basic set of shaders if needed.
-     *
-     * @param primaryWidget Widget containing 3D view on the main window.
-     */
-    void initializeGPU(VKWidget*  primaryWidget);
-#endif
+    void initializeGPU(GraphicsWidget* primaryWidget);
 
     /**
      * Adds renderer jobs, loads renderer configuration from a json file and initializes shape pipelines.

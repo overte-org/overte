@@ -192,9 +192,7 @@ void DialogsManager::hmdTools(bool showTools) {
         }
         _hmdToolsDialog->show();
         _hmdToolsDialog->raise();
-#ifdef USE_GL
-        qApp->getWindow()->activateWindow(); //VKTODO
-#endif
+        qApp->getWindow()->activateWindow();
     } else {
         hmdToolsClosed();
     }
