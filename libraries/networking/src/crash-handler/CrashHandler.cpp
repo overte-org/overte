@@ -3,7 +3,7 @@
 //
 //
 //  Created by Dale Glass on 25/06/2023.
-//  Copyright 2023 Overte e.V.
+//  Copyright 2023-2026 Overte e.V.
 //
 //  Distributed under the Apache License, Version 2.0.
 //  See the accompanying file LICENSE or http://www.apache.org/licenses/LICENSE-2.0.html
@@ -11,7 +11,9 @@
 
 #include "CrashHandler.h"
 #include "CrashHandlerNone.h"
+#if HAS_SENTRY
 #include "CrashHandlerSentry.h"
+#endif
 
 #include <QFileInfo>
 #include <QCoreApplication>

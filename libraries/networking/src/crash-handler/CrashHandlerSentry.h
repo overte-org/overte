@@ -1,4 +1,14 @@
+//
+//  CrashHandlerSentry.cpp
+//  libraries/networking/src/crash-handler
+//
+//  Copyright 2026 Overte e.V.
+//
+//  Distributed under the Apache License, Version 2.0.
+//  See the accompanying file LICENSE or http://www.apache.org/licenses/LICENSE-2.0.html
+//
 
+#if HAS_SENTRY
 
 #ifndef overte_CrashHandlerSentry_h
 #define overte_CrashHandlerSentry_h
@@ -39,5 +49,7 @@ class CrashHandlerSentry : public CrashHandler {
         QVariantMap _context;
 };
 
+
+#endif
 
 #endif
