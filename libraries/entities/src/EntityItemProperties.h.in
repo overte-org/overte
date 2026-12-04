@@ -139,7 +139,7 @@ public:
     static bool decodeCloneEntityMessage(const QByteArray& buffer, int& processedBytes, EntityItemID& entityIDToClone, EntityItemID& newEntityID);
 
     static bool decodeEntityEditPacket(const unsigned char* data, int bytesToRead, int& processedBytes,
-                                       EntityItemID& entityID, EntityItemProperties& properties);
+                                       EntityItemID& entityID, EntityItemProperties& properties, bool wideLengthEncoding = false);
 
     void clearID() { _id = UNKNOWN_ENTITY_ID; _idSet = false; }
     void markAllChanged();

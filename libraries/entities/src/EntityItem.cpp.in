@@ -282,6 +282,8 @@ int EntityItem::readEntityDataFromBuffer(const unsigned char* data, int bytesLef
 
     args.entitiesPerPacket++;
 
+    const bool wideLengthEncoding = args.wideLengthEncoding;
+
     // Header bytes
     //    object ID [16 bytes]
     //    ByteCountCoded(type code) [~1 byte]
@@ -570,7 +572,7 @@ int EntityItem::readEntityDataFromBuffer(const unsigned char* data, int bytesLef
     bool filterRejection = false;
     if (propertyFlags.getHasProperty(PROP_SIMULATION_OWNER)) {
         QByteArray simOwnerData;
-        int bytes = OctreePacketData::unpackDataFromBytes(dataAt, simOwnerData);
+        int bytes = OctreePacketData::unpackDataFromBytes(dataAt, simOwnerData, args.wideLengthEncoding);
         SimulationOwner newSimOwner;
         newSimOwner.fromByteArray(simOwnerData);
         dataAt += bytes;

@@ -107,6 +107,9 @@ public:
 
     /// reset completely, all data is discarded
     void reset();
+
+    void setWideLengthEncoding(bool wideLengthEncoding) { _wideLengthEncoding = wideLengthEncoding; }
+    bool getWideLengthEncoding() const { return _wideLengthEncoding; }
     
     /// call to begin encoding a subtree starting at this point, this will append the octcode to the uncompressed stream
     /// at this point. May fail if new datastream is too long. In failure case the stream remains in it's previous state.
@@ -276,44 +279,44 @@ public:
     static quint64 getTotalBytesOfBitMasks() { return _totalBytesOfBitMasks; }  /// total bytes of bitmasks
     static quint64 getTotalBytesOfColor() { return _totalBytesOfColor; } /// total bytes of color
     
-    static int unpackDataFromBytes(const unsigned char* dataBytes, float& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, bool& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, quint64& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, uint32_t& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, uint16_t& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, uint8_t& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::quat& result) { int bytes = unpackOrientationQuatFromBytes(dataBytes, result); return bytes; }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, EntityShape& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, ShapeType& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, MaterialMappingMode& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, BillboardMode& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, RenderLayer& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, PrimitiveMode& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, WebInputMode& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, PulseMode& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, GizmoType& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, TextEffect& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, TextAlignment& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, TextVerticalAlignment& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, MirrorMode& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, TonemappingCurve& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, AmbientOcclusionTechnique& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, FadeTiming& result) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
-    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::vec2& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::vec3& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::u8vec3& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QString& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QUuid& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<glm::vec3>& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<glm::quat>& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<float>& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<bool>& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<QUuid>& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QSet<QString>& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QByteArray& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, AACube& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, QRect& result);
-    static int unpackDataFromBytes(const unsigned char* dataBytes, Sampler& result);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, float& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, bool& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, quint64& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, uint32_t& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, uint16_t& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, uint8_t& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::quat& result, bool /*wideLengthEncoding*/ = false) { int bytes = unpackOrientationQuatFromBytes(dataBytes, result); return bytes; }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, EntityShape& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, ShapeType& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, MaterialMappingMode& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, BillboardMode& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, RenderLayer& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, PrimitiveMode& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, WebInputMode& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, PulseMode& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, GizmoType& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, TextEffect& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, TextAlignment& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, TextVerticalAlignment& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, MirrorMode& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, TonemappingCurve& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, AmbientOcclusionTechnique& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, FadeTiming& result, bool /*wideLengthEncoding*/ = false) { memcpy(&result, dataBytes, sizeof(result)); return sizeof(result); }
+    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::vec2& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::vec3& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, glm::u8vec3& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QString& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QUuid& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<glm::vec3>& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<glm::quat>& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<float>& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<bool>& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QVector<QUuid>& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QSet<QString>& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QByteArray& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, AACube& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, QRect& result, bool /*wideLengthEncoding*/ = false);
+    static int unpackDataFromBytes(const unsigned char* dataBytes, Sampler& result, bool /*wideLengthEncoding*/ = false);
 
 private:
     /// appends raw bytes, might fail if byte would cause packet to be too large
@@ -324,6 +327,7 @@ private:
 
     unsigned int _targetSize;
     bool _enableCompression;
+    bool _wideLengthEncoding { false };
     
     QByteArray _uncompressedByteArray;
     unsigned char* _uncompressed { nullptr };

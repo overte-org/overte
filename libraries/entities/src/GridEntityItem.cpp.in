@@ -77,6 +77,8 @@ int GridEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data, 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
 
+    const bool wideLengthEncoding = args.wideLengthEncoding;
+
 @Grid_ENTITY_READ@
 
     return bytesRead;

@@ -55,6 +55,7 @@ PacketList::PacketList(PacketList&& other) :
 }
 
 PacketList::PacketList(const PacketList& other) :
+    ExtendedIODevice(),
     _packetType(other._packetType),
     _isOrdered(other._isOrdered),
     _messageNumber(other._messageNumber),
@@ -149,11 +150,19 @@ QByteArray PacketList::getMessage() const {
         sizeBytes += packet->size();
     }
 
+    if (_currentPacket) {
+        sizeBytes += _currentPacket->size();
+    }
+
     QByteArray data;
     data.reserve((int)sizeBytes);
 
     for (auto& packet : _packets) {
         data.append(packet->getPayload(), packet->getPayloadSize());
+    }
+
+    if (_currentPacket) {
+        data.append(_currentPacket->getPayload(), _currentPacket->getPayloadSize());
     }
 
     return data;

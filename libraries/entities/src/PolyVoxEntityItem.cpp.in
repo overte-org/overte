@@ -133,6 +133,8 @@ int PolyVoxEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* dat
     int bytesRead = 0;
     const unsigned char* dataAt = data;
 
+    const bool wideLengthEncoding = args.wideLengthEncoding;
+
 @PolyVox_ENTITY_READ@
 
     return bytesRead;

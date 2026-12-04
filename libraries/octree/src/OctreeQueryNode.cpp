@@ -22,7 +22,7 @@ void OctreeQueryNode::nodeKilled() {
     _isShuttingDown = true;
 }
 
-bool OctreeQueryNode::packetIsDuplicate() const {
+bool OctreeQueryNode::packetIsDuplicate(bool list) const {
     // if shutting down, return immediately
     if (_isShuttingDown) {
         return false;
@@ -30,8 +30,8 @@ bool OctreeQueryNode::packetIsDuplicate() const {
     // since our packets now include header information, like sequence number, and createTime, we can't just do a memcmp
     // of the entire packet, we need to compare only the packet content...
 
-    if (_lastOctreePacketWasList) {
-        if (_lastOctreePacketLength == _octreePacketList->getMessageSize()) {
+    if (list) {
+        if (_lastOctreePacketListLength == _octreePacketList->getMessageSize()) {
             if (memcmp(_lastOctreePayloadListData.data() + OCTREE_PACKET_EXTRA_HEADERS_SIZE,
                        _octreePacketList->getMessage().data() + OCTREE_PACKET_EXTRA_HEADERS_SIZE,
                        _octreePacketList->getMessageSize() - OCTREE_PACKET_EXTRA_HEADERS_SIZE) == 0) {
@@ -50,7 +50,7 @@ bool OctreeQueryNode::packetIsDuplicate() const {
     return false;
 }
 
-bool OctreeQueryNode::shouldSuppressDuplicatePacket() {
+bool OctreeQueryNode::shouldSuppressDuplicatePacket(bool list) {
     // if shutting down, return immediately
     if (_isShuttingDown) {
         return true;
@@ -59,7 +59,7 @@ bool OctreeQueryNode::shouldSuppressDuplicatePacket() {
     bool shouldSuppress = false; // assume we won't suppress
 
     // only consider duplicate packets
-    if (packetIsDuplicate()) {
+    if (packetIsDuplicate(list)) {
         _duplicatePacketCount++;
 
         // If this is the first suppressed packet, remember our time...
@@ -108,7 +108,11 @@ void OctreeQueryNode::resetOctreePacket(bool list) {
     // changed since we last reset it. Since we know that no two packets can ever be identical without being the same
     // scene information, (e.g. the root node packet of a static scene), we can use this as a strategy for reducing
     // packet send rate.
-    _lastOctreePacketLength = list ? (unsigned int)_octreePacketList->getMessageSize() : _octreePacket->getPayloadSize();
+    if (list) {
+        _lastOctreePacketListLength = (unsigned int)_octreePacketList->getMessageSize();
+    } else {
+        _lastOctreePacketLength = _octreePacket->getPayloadSize();
+    }
     _lastOctreePacketWasList = list;
 
     // If we're moving, and the client asked for low res, then we force monochrome, otherwise, use
@@ -157,13 +161,13 @@ void OctreeQueryNode::writeToPacket(const unsigned char* buffer, unsigned int by
 
     // compressed packets include lead bytes which contain compressed size, this allows packing of
     // multiple compressed portions together
-    OCTREE_PACKET_INTERNAL_SECTION_SIZE sectionSize = bytes;
-
     if (list) {
-        _octreePacketList->writePrimitive(sectionSize);
+        quint32 largeSectionSize = bytes;
+        _octreePacketList->writePrimitive(largeSectionSize);
 
         _octreePacketList->write(reinterpret_cast<const char*>(buffer), bytes);
     } else {
+        OCTREE_PACKET_INTERNAL_SECTION_SIZE sectionSize = bytes;
         _octreePacket->writePrimitive(sectionSize);
 
         if (bytes <= _octreePacket->bytesAvailableForWrite()) {

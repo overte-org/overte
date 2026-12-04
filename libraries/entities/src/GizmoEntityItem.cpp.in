@@ -78,6 +78,8 @@ int GizmoEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data,
     int bytesRead = 0;
     const unsigned char* dataAt = data;
 
+    const bool wideLengthEncoding = args.wideLengthEncoding;
+
 @Gizmo_ENTITY_READ@
 
     return bytesRead;

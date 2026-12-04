@@ -67,7 +67,7 @@ bool RingGizmoPropertyGroup::appendToEditPacket(OctreePacketData* packetData,
     return successPropertyFits;
 }
 
-bool RingGizmoPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes) {
+bool RingGizmoPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes, bool wideLengthEncoding) {
 
     int bytesRead = 0;
     bool overwriteLocalData = true;
@@ -125,6 +125,8 @@ int RingGizmoPropertyGroup::readEntitySubclassDataFromBuffer(const unsigned char
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Ring_GROUP_READ@
 

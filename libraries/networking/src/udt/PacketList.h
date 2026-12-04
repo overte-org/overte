@@ -20,6 +20,7 @@
 #include "PacketHeaders.h"
 
 class LimitedNodeList;
+class NLPacketList;
 
 namespace udt {
 
@@ -82,6 +83,7 @@ protected:
     
 private:
     friend class ::LimitedNodeList;
+    friend class ::NLPacketList;
     friend class PacketQueue;
     friend class SendQueue;
     friend class Socket;

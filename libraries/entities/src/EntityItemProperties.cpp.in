@@ -874,6 +874,7 @@ OctreeElement::AppendState EntityItemProperties::encodeEntityEditPacket(PacketTy
                 QByteArray& buffer, EntityPropertyFlags requestedProperties, EntityPropertyFlags& didntFitProperties, EntityPropertyList& firstDidntFitProperty) {
 
     OctreePacketData ourDataPacket(false, buffer.size()); // create a packetData object to add out packet details too.
+    ourDataPacket.setWideLengthEncoding(command == PacketType::EntityEditLarge);
     OctreePacketData* packetData = &ourDataPacket; // we want a pointer to this so we can use our APPEND_ENTITY_PROPERTY macro
 
     bool success = true; // assume the best
@@ -1067,7 +1068,8 @@ QByteArray EntityItemProperties::packStrokeColors(const QVector<vec3>& strokeCol
 // TODO: Implement support for script and visible properties.
 //
 bool EntityItemProperties::decodeEntityEditPacket(const unsigned char* data, int bytesToRead, int& processedBytes,
-                                                  EntityItemID& entityID, EntityItemProperties& properties) {
+                                                  EntityItemID& entityID, EntityItemProperties& properties,
+                                                  bool wideLengthEncoding) {
     bool valid = false;
 
     const unsigned char* dataAt = data;

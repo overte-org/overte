@@ -148,7 +148,7 @@ int OctreeSendThread::handlePacketSend(SharedNodePointer node, OctreeQueryNode* 
     // Here's where we check to see if this packet is a duplicate of the last packet. If it is, we will silently
     // obscure the packet and not send it. This allows the callers and upper level logic to not need to know about
     // this rate control savings.
-    if (!dontSuppressDuplicate && nodeData->shouldSuppressDuplicatePacket()) {
+    if (!dontSuppressDuplicate && nodeData->shouldSuppressDuplicatePacket(false)) {
         nodeData->resetOctreePacket(false);  // we still need to reset it though!
         return numPackets; // without sending...
     }
@@ -318,7 +318,7 @@ int OctreeSendThread::handlePacketListSend(SharedNodePointer node, OctreeQueryNo
     // Here's where we check to see if this packet is a duplicate of the last packet. If it is, we will silently
     // obscure the packet and not send it. This allows the callers and upper level logic to not need to know about
     // this rate control savings.
-    if (!dontSuppressDuplicate && nodeData->shouldSuppressDuplicatePacket()) {
+    if (!dontSuppressDuplicate && nodeData->shouldSuppressDuplicatePacket(true)) {
         return numPackets; // without sending...
     }
 

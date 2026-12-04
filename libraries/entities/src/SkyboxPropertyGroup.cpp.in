@@ -67,7 +67,7 @@ bool SkyboxPropertyGroup::appendToEditPacket(OctreePacketData* packetData,
     return successPropertyFits;
 }
 
-bool SkyboxPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes) {
+bool SkyboxPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes, bool wideLengthEncoding) {
 
     int bytesRead = 0;
     bool overwriteLocalData = true;
@@ -125,6 +125,8 @@ int SkyboxPropertyGroup::readEntitySubclassDataFromBuffer(const unsigned char* d
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Skybox_GROUP_READ@
 

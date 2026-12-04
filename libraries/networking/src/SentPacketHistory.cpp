@@ -46,8 +46,9 @@ void SentPacketHistory::packetListSent(uint16_t sequenceNumber, const NLPacketLi
     untrackedPacketSent(sequenceNumber);
 
     QWriteLocker locker(&_packetsLock);
-    for (const auto& packet : packetList.getPackets()) {
-        auto nlPacket = static_cast<NLPacket*>(packet.get());
+    const auto& packets = packetList.getPackets();
+    if (!packets.empty()) {
+        auto nlPacket = static_cast<NLPacket*>(packets.front().get());
         _sentPackets.insert(NLPacket::createCopy(*nlPacket));
     }
 }

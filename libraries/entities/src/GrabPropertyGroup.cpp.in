@@ -68,7 +68,7 @@ bool GrabPropertyGroup::appendToEditPacket(OctreePacketData* packetData,
 }
 
 bool GrabPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags,
-                                             const unsigned char*& dataAt , int& processedBytes) {
+                                             const unsigned char*& dataAt , int& processedBytes, bool wideLengthEncoding) {
 
     int bytesRead = 0;
     bool overwriteLocalData = true;
@@ -126,6 +126,8 @@ int GrabPropertyGroup::readEntitySubclassDataFromBuffer(const unsigned char* dat
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Grab_GROUP_READ@
 

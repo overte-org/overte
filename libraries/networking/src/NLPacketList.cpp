@@ -46,13 +46,24 @@ NLPacketList::NLPacketList(PacketList&& other) : PacketList(std::move(other)) {
 }
 
 NLPacketList::NLPacketList(const NLPacketList& other) : PacketList(other) {
-    // Update _packets
-    for (auto& packet : _packets) {
-        packet = NLPacket::fromBase(std::move(packet));
+    _packets.clear();
+    for (const auto& packet : other._packets) {
+        auto nlPacket = static_cast<const NLPacket*>(packet.get());
+        _packets.push_back(NLPacket::createCopy(*nlPacket));
+    }
+
+    if (other._currentPacket) {
+        auto nlPacket = static_cast<const NLPacket*>(other._currentPacket.get());
+        _currentPacket = NLPacket::createCopy(*nlPacket);
     }
 
     if (_packets.size() > 0) {
         auto nlPacket = static_cast<const NLPacket*>(_packets.front().get());
+        _sourceID = nlPacket->getSourceID();
+        _packetType = nlPacket->getType();
+        _packetVersion = nlPacket->getVersion();
+    } else if (_currentPacket) {
+        auto nlPacket = static_cast<const NLPacket*>(_currentPacket.get());
         _sourceID = nlPacket->getSourceID();
         _packetType = nlPacket->getType();
         _packetVersion = nlPacket->getVersion();

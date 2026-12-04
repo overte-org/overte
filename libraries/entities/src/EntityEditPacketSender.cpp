@@ -18,6 +18,7 @@
 #include <AddressManager.h>
 #include <PerfStat.h>
 #include <OctalCode.h>
+#include <udt/Constants.h>
 #include <udt/PacketHeaders.h>
 
 #include "EntitiesLogging.h"
@@ -133,7 +134,12 @@ void EntityEditPacketSender::queueEditEntityMessage(PacketType type,
                 size_t bufferMultiplier = 2;
                 const int bufferSize = NLPacket::maxPayloadSize(type);
                 while (true) {
-                    bufferOut.resize(bufferMultiplier * bufferSize);
+                    size_t nextBufferSize = bufferMultiplier * (size_t)bufferSize;
+                    if (nextBufferSize > (size_t)udt::MAX_LARGE_ENTITY_PROPERTY_SIZE) {
+                        qCWarning(entities) << "EntityEditPacketSender: entity edit too large to send, dropping edit, entity:" << entityItemID;
+                        return;
+                    }
+                    bufferOut.resize((int)nextBufferSize);
                     encodeResult = EntityItemProperties::encodeEntityEditPacket(type, entityItemID, propertiesCopy, bufferOut, requestedProperties, didntFitProperties, firstDidntFitProperty);
                     if (encodeResult == OctreeElement::COMPLETED) {
                         queueOctreeEditMessage(type, bufferOut);

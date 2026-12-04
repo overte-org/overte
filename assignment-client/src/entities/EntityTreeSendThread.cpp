@@ -14,6 +14,7 @@
 #include <EntityNodeData.h>
 #include <EntityTypes.h>
 #include <OctreeUtils.h>
+#include <udt/Constants.h>
 
 #include "EntityServer.h"
 
@@ -396,7 +397,14 @@ bool EntityTreeSendThread::traverseTreeAndBuildNextPacketPayload(EncodeBitstream
                     unsigned int bufferMultiplier = 2;
                     int32_t numEntitiesOffset;
                     while (true) {
-                        _packetDataLarge.changeSettings(true, bufferMultiplier * _packetData.getTargetSize());
+                        unsigned int bufferSize = bufferMultiplier * _packetData.getTargetSize();
+                        if (bufferSize > (unsigned int)udt::MAX_LARGE_ENTITY_PROPERTY_SIZE) {
+                            qCWarning(entities) << "EntityTreeSendThread: entity property too large to send, leaving entity queued, entity:" << entityID;
+                            params.stopReason = EncodeBitstreamParams::DIDNT_FIT;
+                            break;
+                        }
+                        _packetDataLarge.changeSettings(true, bufferSize);
+                        _packetDataLarge.setWideLengthEncoding(true);
                         addPacketHeader(_packetDataLarge, params.includeExistsBits, _myServer, 1, numEntitiesOffset);
                         // TODO: should this just handle the single property (via _extraEncodeData) or should it just send everything since it's big anyways?
                         firstDidntFitProperty = (EntityPropertyList)0;
@@ -404,6 +412,12 @@ bool EntityTreeSendThread::traverseTreeAndBuildNextPacketPayload(EncodeBitstream
                         if (firstDidntFitProperty != targetProperty) {
                             // We don't update _numEntities here, as we only use that for individual packets
                             params.stopReason = EncodeBitstreamParams::SENT_LARGE;
+                            if (queuedItem.shouldForceRemove()) {
+                                _knownState.erase(entity.get());
+                            } else {
+                                _knownState[entity.get()] = sendTime;
+                            }
+                            _sendQueue.pop();
                             break;
                         }
                         bufferMultiplier++;
@@ -411,6 +425,9 @@ bool EntityTreeSendThread::traverseTreeAndBuildNextPacketPayload(EncodeBitstream
                     break;
                 } else if (appendEntityState == OctreeElement::PARTIAL) {
                     ++_numEntities;
+                    params.stopReason = EncodeBitstreamParams::DIDNT_FIT;
+                    break;
+                } else if (appendEntityState == OctreeElement::NONE) {
                     params.stopReason = EncodeBitstreamParams::DIDNT_FIT;
                     break;
                 }

@@ -43,8 +43,8 @@ public:
     NLPacketList& getPacketList() const { return *_octreePacketList; }
     bool isPacketWaiting() const { return _octreePacketWaiting; }
 
-    bool packetIsDuplicate() const;
-    bool shouldSuppressDuplicatePacket();
+    bool packetIsDuplicate(bool list) const;
+    bool shouldSuppressDuplicatePacket(bool list);
 
     unsigned int getAvailable() const { return _octreePacket->bytesAvailableForWrite(); }
 
@@ -99,6 +99,7 @@ private:
     bool _octreePacketWaiting;
 
     unsigned int _lastOctreePacketLength { 0 };
+    unsigned int _lastOctreePacketListLength { 0 };
     bool _lastOctreePacketWasList { false };
     int _duplicatePacketCount { 0 };
     quint64 _firstSuppressedPacket { usecTimestampNow() };

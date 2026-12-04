@@ -71,6 +71,8 @@ int MaterialEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* da
     int bytesRead = 0;
     const unsigned char* dataAt = data;
 
+    const bool wideLengthEncoding = args.wideLengthEncoding;
+
 @Material_ENTITY_READ@
 
     return bytesRead;

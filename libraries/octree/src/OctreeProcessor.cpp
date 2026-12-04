@@ -69,11 +69,13 @@ void OctreeProcessor::processDatagram(ReceivedMessage& message, SharedNodePointe
         bool packetIsColored = oneAtBit(flags, PACKET_IS_COLOR_BIT);
         bool packetIsCompressed = oneAtBit(flags, PACKET_IS_COMPRESSED_BIT);
 
+        bool isLargePacket = (message.getType() == PacketType::EntityDataLarge);
+
         OCTREE_PACKET_SENT_TIME arrivedAt = usecTimestampNow();
         qint64 clockSkew = sourceNode ? sourceNode->getClockSkewUsec() : 0;
         qint64 flightTime = arrivedAt - sentAt + clockSkew;
 
-        OCTREE_PACKET_INTERNAL_SECTION_SIZE sectionLength = 0;
+        quint32 sectionLength = 0;
 
         if (extraDebugging) {
             qCDebug(octree) << "OctreeProcessor::processDatagram() ... "
@@ -102,8 +104,19 @@ void OctreeProcessor::processDatagram(ReceivedMessage& message, SharedNodePointe
 
         while (message.getBytesLeftToRead() > 0 && !error) {
             if (packetIsCompressed) {
-                if (message.getBytesLeftToRead() > (qint64)sizeof(OCTREE_PACKET_INTERNAL_SECTION_SIZE)) {
-                    message.readPrimitive(&sectionLength);
+                if (isLargePacket) {
+                    if (message.getBytesLeftToRead() > (qint64)sizeof(quint32)) {
+                        quint32 largeSectionLength = 0;
+                        message.readPrimitive(&largeSectionLength);
+                        sectionLength = largeSectionLength;
+                    } else {
+                        sectionLength = 0;
+                        error = true;
+                    }
+                } else if (message.getBytesLeftToRead() > (qint64)sizeof(OCTREE_PACKET_INTERNAL_SECTION_SIZE)) {
+                    OCTREE_PACKET_INTERNAL_SECTION_SIZE narrowSectionLength = 0;
+                    message.readPrimitive(&narrowSectionLength);
+                    sectionLength = narrowSectionLength;
                 } else {
                     sectionLength = 0;
                     error = true;
@@ -116,6 +129,7 @@ void OctreeProcessor::processDatagram(ReceivedMessage& message, SharedNodePointe
                 // ask the VoxelTree to read the bitstream into the tree
                 ReadBitstreamToTreeParams args(WANT_EXISTS_BITS, NULL,
                                                sourceUUID, sourceNode);
+                args.wideLengthEncoding = isLargePacket;
                 quint64 startUncompress, startLock = usecTimestampNow();
                 quint64 startReadBitsteam, endReadBitsteam;
                 // FIXME STUTTER - there may be an opportunity to bump this lock outside of the
@@ -125,7 +139,7 @@ void OctreeProcessor::processDatagram(ReceivedMessage& message, SharedNodePointe
 
                     OctreePacketData packetData(packetIsCompressed);
                     packetData.loadFinalizedContent(reinterpret_cast<const unsigned char*>(message.getRawMessage() + message.getPosition()),
-                        sectionLength);
+                        (int)sectionLength);
                     if (extraDebugging) {
                         qCDebug(octree) << "OctreeProcessor::processDatagram() ... "
                             "Got Packet Section color:" << packetIsColored <<
@@ -151,7 +165,7 @@ void OctreeProcessor::processDatagram(ReceivedMessage& message, SharedNodePointe
                 });
 
                 // seek forwards in packet
-                message.seek(message.getPosition() + sectionLength);
+                message.seek(message.getPosition() + (int)sectionLength);
 
                 elementsPerPacket += args.elementsPerPacket;
                 entitiesPerPacket += args.entitiesPerPacket;

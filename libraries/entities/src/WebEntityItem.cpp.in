@@ -94,6 +94,8 @@ int WebEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data, i
     int bytesRead = 0;
     const unsigned char* dataAt = data;
 
+    const bool wideLengthEncoding = args.wideLengthEncoding;
+
 @Web_ENTITY_READ@
 
     return bytesRead;

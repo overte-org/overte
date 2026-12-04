@@ -87,6 +87,7 @@ public:
         switch (stopReason) {
             case UNKNOWN: qDebug("UNKNOWN"); break;
             case DIDNT_FIT: qDebug("DIDNT_FIT"); break;
+            case SENT_LARGE: qDebug("SENT_LARGE"); break;
             case FINISHED: qDebug("FINISHED"); break;
         }
     }
@@ -95,6 +96,7 @@ public:
         switch (stopReason) {
             case UNKNOWN: return QString("UNKNOWN"); break;
             case DIDNT_FIT: return QString("DIDNT_FIT"); break;
+            case SENT_LARGE: return QString("SENT_LARGE"); break;
             case FINISHED: return QString("FINISHED"); break;
         }
     }
@@ -110,6 +112,8 @@ public:
     SharedNodePointer sourceNode;
     int elementsPerPacket = 0;
     int entitiesPerPacket = 0;
+
+    bool wideLengthEncoding = false;
 
     ReadBitstreamToTreeParams(
         bool includeExistsBits = WANT_EXISTS_BITS,
