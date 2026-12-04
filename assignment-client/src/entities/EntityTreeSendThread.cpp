@@ -448,7 +448,9 @@ bool EntityTreeSendThread::traverseTreeAndBuildNextPacketPayload(EncodeBitstream
     nodeData->stats.encodeStopped();
     if (_sendQueue.empty()) {
         assert(_sendQueue.empty());
-        params.stopReason = EncodeBitstreamParams::FINISHED;
+        if (params.stopReason != EncodeBitstreamParams::SENT_LARGE) {
+            params.stopReason = EncodeBitstreamParams::FINISHED;
+        }
         _extraEncodeData->entities.clear();
     }
 
