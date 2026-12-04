@@ -412,12 +412,14 @@ bool EntityTreeSendThread::traverseTreeAndBuildNextPacketPayload(EncodeBitstream
                         if (firstDidntFitProperty != targetProperty) {
                             // We don't update _numEntities here, as we only use that for individual packets
                             params.stopReason = EncodeBitstreamParams::SENT_LARGE;
-                            if (queuedItem.shouldForceRemove()) {
-                                _knownState.erase(entity.get());
-                            } else {
-                                _knownState[entity.get()] = sendTime;
+                            if (appendEntityState == OctreeElement::COMPLETED) {
+                                if (queuedItem.shouldForceRemove()) {
+                                    _knownState.erase(entity.get());
+                                } else {
+                                    _knownState[entity.get()] = sendTime;
+                                }
+                                _sendQueue.pop();
                             }
-                            _sendQueue.pop();
                             break;
                         }
                         bufferMultiplier++;
