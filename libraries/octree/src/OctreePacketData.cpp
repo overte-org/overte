@@ -694,6 +694,10 @@ void OctreePacketData::loadFinalizedContent(const unsigned char* data, int lengt
 
         if (_enableCompression) {
             _compressedBytes = length;
+            if (_compressedBytes > _compressedByteArray.size()) {
+                _compressedByteArray.resize(_compressedBytes);
+                _compressed = (unsigned char*)_compressedByteArray.data();
+            }
             memcpy(_compressed, data, _compressedBytes);
 
             QByteArray compressedData;
@@ -712,6 +716,12 @@ void OctreePacketData::loadFinalizedContent(const unsigned char* data, int lengt
             _bytesAvailable -= uncompressedData.size();
             memcpy(_uncompressed, uncompressedData.constData(), _bytesInUse);
         } else {
+            if (length > _bytesAvailable) {
+                int moreNeeded = length - _bytesAvailable;
+                _uncompressedByteArray.resize(_uncompressedByteArray.size() + moreNeeded);
+                _uncompressed = (unsigned char*)_uncompressedByteArray.data();
+                _bytesAvailable += moreNeeded;
+            }
             memcpy(_uncompressed, data, length);
             _bytesInUse = length;
         }

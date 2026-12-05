@@ -125,6 +125,11 @@ void OctreeProcessor::processDatagram(ReceivedMessage& message, SharedNodePointe
                 sectionLength = message.getBytesLeftToRead();
             }
 
+            if (sectionLength > message.getBytesLeftToRead()) {
+                sectionLength = 0;
+                error = true;
+            }
+
             if (sectionLength) {
                 // ask the VoxelTree to read the bitstream into the tree
                 ReadBitstreamToTreeParams args(WANT_EXISTS_BITS, NULL,
