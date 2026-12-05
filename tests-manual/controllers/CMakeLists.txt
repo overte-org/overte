@@ -22,7 +22,6 @@ link_hifi_libraries(shared gl script-engine plugins render-utils ui-plugins inpu
 if (WIN32)
     target_openvr()
     target_link_libraries(${TARGET_NAME} Winmm.lib)
-    add_dependency_external_projects(wasapi)
 endif()
 
 if (CMAKE_SYSTEM_NAME MATCHES "Linux")
