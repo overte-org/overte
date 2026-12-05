@@ -295,7 +295,8 @@ const GROUPS = [
                 options: {
                     left: "Left",
                     center: "Center",
-                    right: "Right"
+                    right: "Right",
+                    justified: "Justified"
                 },
                 propertyID: "textAlignment",
                 propertyName: "alignment", // actual entity property name
@@ -306,7 +307,8 @@ const GROUPS = [
                 options: {
                     top: "Top",
                     center: "Center",
-                    bottom: "Bottom"
+                    bottom: "Bottom",
+                    spread: "Spread"
                 },
                 propertyID: "textVerticalAlignment",
                 propertyName: "verticalAlignment", // actual entity property name

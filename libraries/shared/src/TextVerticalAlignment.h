@@ -21,6 +21,7 @@
  *     <tr><td><code>"top"</code></td><td>Text is aligned to the top.</td></tr>
  *     <tr><td><code>"bottom"</code></td><td>Text is aligned to the bottom.</td></tr>
  *     <tr><td><code>"center"</code></td><td>Text is centered vertically.</td></tr>
+ *     <tr><td><code>"spread"</code></td><td>Text is spread out so that it spans the full height.</td></tr>
  *   </tbody>
  * </table>
  * @typedef {string} Entities.TextVerticalAlignment
@@ -30,6 +31,7 @@ enum class TextVerticalAlignment : uint8_t {
     TOP = 0,
     BOTTOM,
     CENTER,
+    SPREAD,
 };
 
 class TextVerticalAlignmentHelpers {
