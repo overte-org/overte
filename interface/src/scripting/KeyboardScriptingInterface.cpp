@@ -70,7 +70,7 @@ bool KeyboardScriptingInterface::containsID(const QUuid& id) const {
 }
 
 void KeyboardScriptingInterface::emitKeyEvent(const KeyEvent& event, bool pressed) const {
-    if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_KEYBOARD_EVENTS)) {
+    if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::KEYBOARD_EVENTS)) {
         return;
     }
 

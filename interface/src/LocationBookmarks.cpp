@@ -62,7 +62,7 @@ void LocationBookmarks::setHomeLocation() {
 }
 
 void LocationBookmarks::setHomeLocationToAddress(const QVariant& address) {
-    if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_BOOKMARKS)) {
+    if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::BOOKMARKS)) {
         return;
     }
 
@@ -71,7 +71,7 @@ void LocationBookmarks::setHomeLocationToAddress(const QVariant& address) {
 
 
 QString LocationBookmarks::getHomeLocationAddress() {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_BOOKMARKS)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::BOOKMARKS)) {
         return addressForBookmark(HOME_BOOKMARK);
     } else {
         return {};
@@ -79,7 +79,7 @@ QString LocationBookmarks::getHomeLocationAddress() {
 }
 
 QString LocationBookmarks::getAddress(const QString& bookmarkName) {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_BOOKMARKS)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::BOOKMARKS)) {
         return addressForBookmark(bookmarkName);
     } else {
         return {};
@@ -94,7 +94,7 @@ void LocationBookmarks::teleportToBookmark() {
 }
 
 void LocationBookmarks::addBookmark() {
-    if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_BOOKMARKS)) {
+    if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::BOOKMARKS)) {
         return;
     }
 
@@ -129,7 +129,7 @@ void LocationBookmarks::addBookmarkToMenu(Menu* menubar, const QString& name, co
 }
 
 QVariantMap LocationBookmarks::getBookmarks() {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_BOOKMARKS)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::BOOKMARKS)) {
         return _bookmarks;
     } else {
         return {};
@@ -137,7 +137,7 @@ QVariantMap LocationBookmarks::getBookmarks() {
 }
 
 void LocationBookmarks::addBookmark(const QString& name, const QString& url) {
-    if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_BOOKMARKS)) {
+    if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::BOOKMARKS)) {
         return;
     }
 
@@ -145,7 +145,7 @@ void LocationBookmarks::addBookmark(const QString& name, const QString& url) {
 }
 
 void LocationBookmarks::removeBookmark(const QString& name) {
-    if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_BOOKMARKS)) {
+    if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::BOOKMARKS)) {
         return;
     }
 
