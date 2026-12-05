@@ -18,8 +18,5 @@ link_hifi_libraries(
     model-serializers networking animation audio gl
 )
 
-if (WIN32)
-    add_dependency_external_projects(wasapi)
-endif ()
 
 package_libraries_for_deployment()
