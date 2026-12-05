@@ -44,6 +44,7 @@ void CanvasEntityItem::appendSubclassData(OctreePacketData* packetData, EncodeBi
                                           EntityPropertyFlags& requestedProperties,
                                           EntityPropertyFlags& propertyFlags,
                                           EntityPropertyFlags& propertiesDidntFit,
+                                          bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                           int& propertyCount,
                                           OctreeElement::AppendState& appendState) const {
 
@@ -59,6 +60,8 @@ int CanvasEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data
                                                        bool& somethingChanged) {
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Canvas_ENTITY_READ@
 

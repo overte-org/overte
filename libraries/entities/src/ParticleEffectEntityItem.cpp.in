@@ -670,6 +670,7 @@ void ParticleEffectEntityItem::appendSubclassData(OctreePacketData* packetData, 
                                                   EntityPropertyFlags& requestedProperties,
                                                   EntityPropertyFlags& propertyFlags,
                                                   EntityPropertyFlags& propertiesDidntFit,
+                                                  bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                                   int& propertyCount,
                                                   OctreeElement::AppendState& appendState) const {
 
@@ -686,6 +687,8 @@ int ParticleEffectEntityItem::readEntitySubclassDataFromBuffer(const unsigned ch
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @ParticleEffect_ENTITY_READ@
 

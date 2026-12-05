@@ -76,6 +76,7 @@ void WebEntityItem::appendSubclassData(OctreePacketData* packetData, EncodeBitst
                                        EntityPropertyFlags& requestedProperties,
                                        EntityPropertyFlags& propertyFlags,
                                        EntityPropertyFlags& propertiesDidntFit,
+                                       bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                        int& propertyCount,
                                        OctreeElement::AppendState& appendState) const {
 
@@ -92,6 +93,8 @@ int WebEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data, i
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Web_ENTITY_READ@
 

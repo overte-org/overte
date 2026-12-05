@@ -58,6 +58,7 @@ void ProceduralParticleEffectEntityItem::appendSubclassData(OctreePacketData* pa
                                                             EntityPropertyFlags& requestedProperties,
                                                             EntityPropertyFlags& propertyFlags,
                                                             EntityPropertyFlags& propertiesDidntFit,
+                                                            bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                                             int& propertyCount,
                                                             OctreeElement::AppendState& appendState) const {
 
@@ -74,6 +75,8 @@ int ProceduralParticleEffectEntityItem::readEntitySubclassDataFromBuffer(const u
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @ProceduralParticleEffect_ENTITY_READ@
 
