@@ -1923,7 +1923,7 @@ void GeometryCache::renderTorus(gpu::Batch& batch, float innerRadius, gpu::Buffe
             // Inner radius only affects X.  Y still needs to be -0.5 -> 0.5.
             points[i] = center + glm::vec3(innerRadius * glm::cos(i * ANGLE_STEP), 0.5f * glm::sin(i * ANGLE_STEP), 0.0f);
         }
-        glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::scale(glm::vec3(1.0f, 0.5f / innerRadius, 1.0f))));
+        glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::scale(glm::vec3(2.0f * innerRadius, 0.5f / innerRadius, 2.0f * innerRadius))));
 
         // Build all of our vertex data
         float* vertexData = new float[details.vertices * FLOATS_PER_VERTEX];
@@ -2045,7 +2045,7 @@ void GeometryCache::renderTorusFade(gpu::Batch& batch, float innerRadius, gpu::B
             // Inner radius only affects X.  Y still needs to be -0.5 -> 0.5.
             points[i] = center + glm::vec3(innerRadius * glm::cos(i * ANGLE_STEP), 0.5f * glm::sin(i * ANGLE_STEP), 0.0f);
         }
-        glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::scale(glm::vec3(1.0f, 0.5f / innerRadius, 1.0f))));
+        glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::scale(glm::vec3(2.0f * innerRadius, 0.5f / innerRadius, 2.0f * innerRadius))));
 
         // Build all of our vertex data
         float* vertexData = new float[details.vertices * FLOATS_PER_VERTEX];
