@@ -1555,6 +1555,16 @@ void GLTFSerializer::setHFMMaterial(HFMMaterial& hfmMat, const cgltf_material& m
                 }
                 hfmMat._material = mToonMaterial;
             }
+            if (strcmp(extension.name, "MOZ_lightmaps") == 0 && extension.data != nullptr) {
+                QJsonDocument lightmapExtension = QJsonDocument::fromJson(extension.data);
+                if (!lightmapExtension.isNull()) {
+                    QJsonObject object = lightmapExtension.object();
+                    if (object["index"].isDouble() && object["index"].toInt() < (int)_data->textures_count) {
+                        hfmMat.lightmapTexture = getHFMTexture(&_data->textures[object["index"].toInt()],
+                            object.contains("texCoord") && object["texCoord"].isDouble() ? object["texCoord"].toInt() : 0);
+                    }
+                }
+            }
         }
     }
 
