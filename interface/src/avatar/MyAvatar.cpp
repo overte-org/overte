@@ -2135,7 +2135,7 @@ void MyAvatar::loadAvatarEntityDataFromSettings() {
 }
 
 bool MyAvatar::isMyAvatarURLProtected() const {
-    return !ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_GET_AVATAR_URL);
+    return !ScriptPermissions::isCurrentScriptAllowed(Permissions::GET_AVATAR_URL);
 }
 
 int MyAvatar::parseDataFromBuffer(const QByteArray& buffer) {

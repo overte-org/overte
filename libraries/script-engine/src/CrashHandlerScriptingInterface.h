@@ -11,6 +11,16 @@
  * @namespace CrashHandler
   */
 
+namespace Permissions {
+      inline static constexpr ScriptPermissions::Permission CRASH_HANDLER(
+        "CrashHandler",
+        "private/scriptPermissionCrashHandlerSafeURLs",
+        "private/scriptPermissionCrashHandlerEnable",
+        true,
+        "Permission to access crash handler"
+    );
+}
+
 class CrashHandlerScriptingInterface : public QObject {
     Q_OBJECT
     public:
@@ -39,7 +49,7 @@ class CrashHandlerScriptingInterface : public QObject {
          * @returns {string} The support tag.
          */
         QString getSupportTag() {
-            if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_CRASH_HANDLER)) {
+            if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::CRASH_HANDLER)) {
                 return {};
             }
 
@@ -53,7 +63,7 @@ class CrashHandlerScriptingInterface : public QObject {
          * @returns {string} The name of the crash handler implementation.
          */
          QString getCrashHandlerName() {
-            if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_CRASH_HANDLER)) {
+            if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::CRASH_HANDLER)) {
                 return {};
             }
             auto& crashHandler = CrashHandler::getInstance();
@@ -67,7 +77,7 @@ class CrashHandlerScriptingInterface : public QObject {
          * @returns {boolean} <code>true</code> if crash reporting is enabled, <code>false</code> if it isn't.
          */
         bool isCrashReportingEnabled() {
-            if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_CRASH_HANDLER)) {
+            if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::CRASH_HANDLER)) {
                 return false;
             }
             auto& crashHandler = CrashHandler::getInstance();
@@ -80,7 +90,7 @@ class CrashHandlerScriptingInterface : public QObject {
          * @returns {boolean} <code>true</code> if log streaming is enabled, <code>false</code> if it isn't.
          */
         bool isLogStreamingEnabled() {
-            if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_CRASH_HANDLER)) {
+            if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::CRASH_HANDLER)) {
                 return false;
             }
             auto& crashHandler = CrashHandler::getInstance();
@@ -93,7 +103,7 @@ class CrashHandlerScriptingInterface : public QObject {
          * @returns {boolean} <code>true</code> if stats streaming is enabled, <code>false</code> if it isn't.
          */
         bool isStatsStreamingEnabled() {
-            if (!ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_CRASH_HANDLER)) {
+            if (!ScriptPermissions::isCurrentScriptAllowed(Permissions::CRASH_HANDLER)) {
                 return false;
             }
             auto& crashHandler = CrashHandler::getInstance();
