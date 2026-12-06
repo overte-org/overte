@@ -718,10 +718,11 @@ QVector<QUuid> Overlays::findOverlays(const glm::vec3& center, float radius) {
  *       <td>Some text.</td>
  *       <td>{@link Overlays.OverlayProperties-Text|OverlayProperties-Text}</td></tr>
  *     <tr><td><code>"cube"</code></td><td>3D</td>
- *       <td><p>A cube. A <code>"shape"</code> overlay can also be used to create a cube.</p>
+ *       <td><p>A cube. 3D objects are local entities now; create a cube using {@link Entities.addEntity} with
+ *       <code>type: "Box"</code> instead.</p>
  *   </tbody>
  * </table>
- * <p>2D overlays are rendered on the display surface in desktop mode and on the HUD surface in HMD mode. 3D overlays are
+ * <p>2D overlays are rendered on the display surface in desktop mode and on the HUD surface in HMD mode. Local entities are
  * rendered at a position and orientation in-world.</p>
  * @typedef {string} Overlays.OverlayType
  */
