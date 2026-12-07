@@ -1408,8 +1408,13 @@ QString ScriptManager::_requireResolve(const QString& moduleId, const QString& r
     }
     auto message = QString("Cannot find module '%1' (%2)").arg(displayId);
 
-    auto throwResolveError = [&](const QString& error, const QString &details = QString()) -> QString {
-        _engine->raiseException(error, "require.resolve: " + details);
+    auto throwResolveError = [&](const QString& error, const QString &details = QString(), const QString& code = "MODULE_NOT_FOUND") -> QString {
+        auto errorObj = _engine->newObject();
+        errorObj.setProperty("message", error);
+        if (!code.isEmpty()) {
+            errorObj.setProperty("code", code);
+        }
+        _engine->raiseException(errorObj, "require.resolve: " + details);
         return QString();
     };
 
@@ -1418,7 +1423,7 @@ QString ScriptManager::_requireResolve(const QString& moduleId, const QString& r
     if (idLength < 1 || idLength > MAX_MODULE_ID_LENGTH) {
         auto details = QString("rejecting invalid module id size (%1 chars [1,%2])")
             .arg(idLength).arg(MAX_MODULE_ID_LENGTH);
-        return throwResolveError(details, "RangeError");
+        return throwResolveError(details, "RangeError", QString());
     }
 
     // this regex matches: absolute, dotted or path-like URLs
