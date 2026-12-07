@@ -115,6 +115,7 @@ void PolyVoxEntityItem::appendSubclassData(OctreePacketData* packetData, EncodeB
                                            EntityPropertyFlags& requestedProperties,
                                            EntityPropertyFlags& propertyFlags,
                                            EntityPropertyFlags& propertiesDidntFit,
+                                           bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                            int& propertyCount,
                                            OctreeElement::AppendState& appendState) const {
 
@@ -131,6 +132,8 @@ int PolyVoxEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* dat
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @PolyVox_ENTITY_READ@
 

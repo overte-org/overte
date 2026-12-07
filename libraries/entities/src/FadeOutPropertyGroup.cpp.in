@@ -69,6 +69,7 @@ bool FadeOutPropertyGroup::appendToEditPacket(OctreePacketData* packetData,
                                               EntityPropertyFlags& requestedProperties,
                                               EntityPropertyFlags& propertyFlags,
                                               EntityPropertyFlags& propertiesDidntFit,
+                                              bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                               int& propertyCount,
                                               OctreeElement::AppendState& appendState) const {
 
@@ -79,7 +80,7 @@ bool FadeOutPropertyGroup::appendToEditPacket(OctreePacketData* packetData,
     return successPropertyFits;
 }
 
-bool FadeOutPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes) {
+bool FadeOutPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes, bool wideLengthEncoding) {
 
     int bytesRead = 0;
     bool overwriteLocalData = true;
@@ -137,6 +138,8 @@ int FadeOutPropertyGroup::readEntitySubclassDataFromBuffer(const unsigned char* 
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @FadeOut_GROUP_READ@
 
