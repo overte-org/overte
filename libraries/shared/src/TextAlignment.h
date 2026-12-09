@@ -21,6 +21,7 @@
  *     <tr><td><code>"left"</code></td><td>Text is aligned to the left side.</td></tr>
  *     <tr><td><code>"center"</code></td><td>Text is centered horizontally.</td></tr>
  *     <tr><td><code>"right"</code></td><td>Text is aligned to the right side.</td></tr>
+ *     <tr><td><code>"justified"</code></td><td>Text is spread out so that each line (except the last) spans the full width.</td></tr>
  *   </tbody>
  * </table>
  * @typedef {string} Entities.TextAlignment
@@ -29,7 +30,8 @@
 enum class TextAlignment : uint8_t {
     LEFT = 0,
     CENTER,
-    RIGHT
+    RIGHT,
+    JUSTIFIED
 };
 
 class TextAlignmentHelpers {

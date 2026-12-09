@@ -426,13 +426,18 @@ void Font::setupGPU() {
 }
 
 inline QuadBuilder adjustedQuadBuilderForAlignmentMode(const Glyph& glyph, glm::vec2 advance, float scale, float enlargeForShadows,
-                                                TextAlignment alignment, float rightSpacing, TextVerticalAlignment verticalAlignment, float bottomSpacing) {
-    if (alignment == TextAlignment::RIGHT) {
+                                                TextAlignment alignment, float rightSpacing, TextVerticalAlignment verticalAlignment, float bottomSpacing,
+                                                float justifiedShift, float spreadShift) {
+    if (alignment == TextAlignment::JUSTIFIED) {
+        advance.x += justifiedShift;
+    } else if (alignment == TextAlignment::RIGHT) {
         advance.x += rightSpacing;
     } else if (alignment == TextAlignment::CENTER) {
         advance.x += 0.5f * rightSpacing;
     }
-    if (verticalAlignment == TextVerticalAlignment::BOTTOM) {
+    if (verticalAlignment == TextVerticalAlignment::SPREAD) {
+        advance.y += spreadShift;
+    } else if (verticalAlignment == TextVerticalAlignment::BOTTOM) {
         advance.y += bottomSpacing;
     } else if (verticalAlignment == TextVerticalAlignment::CENTER) {
         advance.y += 0.5f * bottomSpacing;
@@ -540,12 +545,57 @@ void Font::buildVertices(Font::DrawInfo& drawInfo, const QString& str, const glm
             }
         }
 
+        const bool needsLineInfo = (alignment == TextAlignment::JUSTIFIED) || (verticalAlignment == TextVerticalAlignment::SPREAD);
+        int totalLines = 1;
+        std::vector<int> glyphLine;
+        std::vector<int> glyphGapsBefore;
+        std::vector<int> lineTotalGaps;
+        if (needsLineInfo) {
+            int numGlyphs = (int)glyphsAndCorners.size();
+            glyphLine.assign(numGlyphs, 0);
+            glyphGapsBefore.assign(numGlyphs, 0);
+            int currentLine = 0;
+            int gapsOnLine = 0;
+            int gapsBefore = 0;
+            for (int j = 0; j < numGlyphs; j++) {
+                if (j > 0) {
+                    if (glyphsAndCorners[j - 1].second.x >= glyphsAndCorners[j].second.x) {
+                        lineTotalGaps.push_back(gapsOnLine);
+                        currentLine++;
+                        gapsOnLine = 0;
+                        gapsBefore = 0;
+                    } else {
+                        float gap = glyphsAndCorners[j].second.x - (glyphsAndCorners[j - 1].second.x + glyphsAndCorners[j - 1].first.d);
+                        if (gap > _spaceWidth * 0.5f) {
+                            gapsOnLine++;
+                            gapsBefore++;
+                        }
+                    }
+                }
+                glyphLine[j] = currentLine;
+                glyphGapsBefore[j] = gapsBefore;
+            }
+            lineTotalGaps.push_back(gapsOnLine);
+            totalLines = currentLine + 1;
+        }
+
         int i = (int)glyphsAndCorners.size() - 1;
         while (i >= 0) {
             auto* nextGlyphAndCorner = &glyphsAndCorners[i];
             float rightSpacing = rightEdge - (nextGlyphAndCorner->second.x + nextGlyphAndCorner->first.d);
+            float justifiedShift = 0.0f;
+            float spreadShift = 0.0f;
+            if (needsLineInfo) {
+                int line = glyphLine[i];
+                if (alignment == TextAlignment::JUSTIFIED && bounds.x != -1 && line < totalLines - 1 && lineTotalGaps[line] > 0) {
+                    justifiedShift = (float)glyphGapsBefore[i] / (float)lineTotalGaps[line] * rightSpacing;
+                }
+                if (verticalAlignment == TextVerticalAlignment::SPREAD && totalLines > 1) {
+                    spreadShift = (float)line / (float)(totalLines - 1) * bottomSpacing;
+                }
+            }
             quadBuilders.push_back(adjustedQuadBuilderForAlignmentMode(nextGlyphAndCorner->first, nextGlyphAndCorner->second, scale, enlargeForShadows,
-                                                                       alignment, rightSpacing, verticalAlignment, bottomSpacing));
+                                                                       alignment, rightSpacing, verticalAlignment, bottomSpacing, justifiedShift, spreadShift));
             i--;
             while (i >= 0) {
                 auto& prevGlyphAndCorner = glyphsAndCorners[i];
@@ -555,8 +605,19 @@ void Font::buildVertices(Font::DrawInfo& drawInfo, const QString& str, const glm
                     break;
                 }
 
+                float justifiedShift = 0.0f;
+                float spreadShift = 0.0f;
+                if (needsLineInfo) {
+                    int line = glyphLine[i];
+                    if (alignment == TextAlignment::JUSTIFIED && bounds.x != -1 && line < totalLines - 1 && lineTotalGaps[line] > 0) {
+                        justifiedShift = (float)glyphGapsBefore[i] / (float)lineTotalGaps[line] * rightSpacing;
+                    }
+                    if (verticalAlignment == TextVerticalAlignment::SPREAD && totalLines > 1) {
+                        spreadShift = (float)line / (float)(totalLines - 1) * bottomSpacing;
+                    }
+                }
                 quadBuilders.push_back(adjustedQuadBuilderForAlignmentMode(prevGlyphAndCorner.first, prevGlyphAndCorner.second, scale, enlargeForShadows,
-                                                                           alignment, rightSpacing, verticalAlignment, bottomSpacing));
+                                                                           alignment, rightSpacing, verticalAlignment, bottomSpacing, justifiedShift, spreadShift));
 
                 nextGlyphAndCorner = &prevGlyphAndCorner;
                 i--;

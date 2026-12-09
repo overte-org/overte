@@ -397,6 +397,7 @@ const QHash<QString, TextAlignment> stringToTextAlignmentLookup = [] {
     addTextAlignment(toReturn, TextAlignment::LEFT);
     addTextAlignment(toReturn, TextAlignment::CENTER);
     addTextAlignment(toReturn, TextAlignment::RIGHT);
+    addTextAlignment(toReturn, TextAlignment::JUSTIFIED);
     return toReturn;
 }();
 QString EntityItemProperties::getAlignmentAsString() const { return TextAlignmentHelpers::getNameForTextAlignment(_alignment); }
@@ -414,6 +415,7 @@ const QHash<QString, TextVerticalAlignment> stringToTextVerticalAlignmentLookup 
     addTextVerticalAlignment(toReturn, TextVerticalAlignment::TOP);
     addTextVerticalAlignment(toReturn, TextVerticalAlignment::BOTTOM);
     addTextVerticalAlignment(toReturn, TextVerticalAlignment::CENTER);
+    addTextVerticalAlignment(toReturn, TextVerticalAlignment::SPREAD);
     return toReturn;
 }();
 QString EntityItemProperties::getVerticalAlignmentAsString() const { return TextVerticalAlignmentHelpers::getNameForTextVerticalAlignment(_verticalAlignment); }
