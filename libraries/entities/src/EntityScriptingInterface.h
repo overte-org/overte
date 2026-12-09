@@ -485,10 +485,10 @@ public slots:
      * <pre class="prettyprint"><code>var entityObject = Entities.getEntityObject(entityID);
      * entityObject.emitScriptEvent(message);</code></pre>
      * <p>To receive a message from a Web entity over its event bridge in an Interface script:</p>
-     * <pre class="prettyprint"><code>var entityObject = Entities.getentityObject(entityID);
+     * <pre class="prettyprint"><code>var entityObject = Entities.getEntityObject(entityID);
      * entityObject.webEventReceived.connect(function(message) {
-     *     ...
-     * };</code></pre>
+     *     print("Message received: " + message);
+     * });</code></pre>
      * <p>Alternatively, you can use {@link Entities.emitScriptEvent} and {@link Entities.webEventReceived} to exchange
      * messages with a Web entity over its event bridge.</p>
      * @function Entities.getEntityObject

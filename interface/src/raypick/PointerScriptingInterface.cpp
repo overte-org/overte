@@ -177,22 +177,22 @@ std::shared_ptr<Pointer> PointerScriptingInterface::buildStylus(const PointerPro
 /*@jsdoc
  * Properties that define the visual appearance of a ray pointer when the pointer is intersecting something.
  * @typedef {object} Pointers.RayPointerRenderState
- * @property {string} name - When creating using {@link Pointers.createPointer}, the name of the render state.
+ * @property {string} name - When creating using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer}, the name of the render state.
  * @property {Entities.EntityProperties|Uuid} [start]
- *     <p>When creating or editing using {@link Pointers.createPointer} or {@link Pointers.editRenderState}, the properties of 
+ *     <p>When creating or editing using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer} or {@link Pointers.editRenderState}, the properties of 
  *     an entity to render at the start of the ray pointer. The <code>type</code> property must be specified.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, the ID of the entity rendered at the start of the ray;
  *     <code>null</code> if there is no entity.
  *
  * @property {Entities.EntityProperties|Uuid} [path]
- *     <p>When creating or editing using {@link Pointers.createPointer} or {@link Pointers.editRenderState}, the properties of
+ *     <p>When creating or editing using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer} or {@link Pointers.editRenderState}, the properties of
  *     the entity rendered for the path of the ray pointer. The <code>type</code> property must be specified and be 
  *     <code>"PolyLine"</code>.</p>  Specify <code>linePoints</code> to control how many segments make up the path.
  *     <p>When getting using {@link Pointers.getPointerProperties}, the ID of the entity rendered for the path of the ray;
  *     <code>null</code> if there is no entity.
  *
  * @property {Entities.EntityProperties|Uuid} [end]
- *     <p>When creating or editing using {@link Pointers.createPointer} or {@link Pointers.editRenderState}, the properties of
+ *     <p>When creating or editing using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer} or {@link Pointers.editRenderState}, the properties of
  *     an entity to render at the end of the ray pointer. The <code>type</code> property must be specified.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, the ID of the entity rendered at the end of the ray; 
  *     <code>null</code> if there is no entity.
@@ -221,7 +221,7 @@ std::shared_ptr<Pointer> PointerScriptingInterface::buildStylus(const PointerPro
  * @property {Pointers.RayPointerRenderState[]|Object.<string, Pointers.RayPointerRenderState>} [renderStates]
  *     <p>A set of visual states that can be switched among using {@link Pointers.setRenderState}. These define the visual 
  *     appearance of the pointer when it is intersecting something.</p>
- *     <p>When setting using {@link Pointers.createPointer}, an array of 
+ *     <p>When setting using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer}, an array of 
  *     {@link Pointers.RayPointerRenderState|RayPointerRenderState} values.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, an object mapping render state names to 
  *     {@link Pointers.RayPointerRenderState|RayPointerRenderState} values.</p>
@@ -229,7 +229,7 @@ std::shared_ptr<Pointer> PointerScriptingInterface::buildStylus(const PointerPro
  *     [defaultRenderStates]
  *     <p>A set of visual states that can be switched among using {@link Pointers.setRenderState}. These define the visual
  *     appearance of the pointer when it is not intersecting something.</p>
- *     <p>When setting using {@link Pointers.createPointer}, an array of 
+ *     <p>When setting using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer}, an array of 
  *     {@link Pointers.DefaultRayPointerRenderState|DefaultRayPointerRenderState} values.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, an object mapping render state names to 
  *     {@link Pointers.DefaultRayPointerRenderState|DefaultRayPointerRenderState} values.</p>
@@ -377,18 +377,18 @@ std::shared_ptr<Pointer> PointerScriptingInterface::buildLaserPointer(const Poin
 /*@jsdoc
  * Properties that define the visual appearance of a parabola pointer when the pointer is intersecting something.
  * @typedef {object} Pointers.ParabolaPointerRenderState
- * @property {string} name - When creating using {@link Pointers.createPointer}, the name of the render state.
+ * @property {string} name - When creating using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer}, the name of the render state.
  * @property {Entities.EntityProperties|Uuid} [start]
- *     <p>When creating or editing using {@link Pointers.createPointer} or {@link Pointers.editRenderState}, the properties of
+ *     <p>When creating or editing using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer} or {@link Pointers.editRenderState}, the properties of
  *     an entity to render at the start of the parabola pointer. The <code>type</code> property must be specified.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, the ID of the entity rendered at the start of the 
  *     parabola; <code>null</code> if there is no entity.
  * @property {Pointers.ParabolaPointerPath|Uuid} [path]
- *     <p>When creating or editing using {@link Pointers.createPointer} or {@link Pointers.editRenderState}, the properties of
+ *     <p>When creating or editing using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer} or {@link Pointers.editRenderState}, the properties of
  *     the rendered path of the parabola pointer.</p>
  *     <p>This property is not provided when getting using {@link Pointers.getPointerProperties}.
  * @property {Entities.EntityProperties|Uuid} [end]
- *     <p>When creating or editing using {@link Pointers.createPointer} or {@link Pointers.editRenderState}, the properties of
+ *     <p>When creating or editing using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer} or {@link Pointers.editRenderState}, the properties of
  *     an entity to render at the end of the ray pointer. The <code>type</code> property must be specified.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, the ID of the entity rendered at the end of the parabola;
  *     <code>null</code> if there is no entity.
@@ -417,7 +417,7 @@ std::shared_ptr<Pointer> PointerScriptingInterface::buildLaserPointer(const Poin
  * @property {Pointers.ParabolaPointerRenderState[]|Object.<string, Pointers.ParabolaPointerRenderState>} [renderStates] 
  *     <p>A set of visual states that can be switched among using {@link Pointers.setRenderState}. These define the visual
  *     appearance of the pointer when it is intersecting something.</p>
- *     <p>When setting using {@link Pointers.createPointer}, an array of
+ *     <p>When setting using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer}, an array of
  *     {@link Pointers.ParabolaPointerRenderState|ParabolaPointerRenderState} values.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, an object mapping render state names to
  *     {@link Pointers.ParabolaPointerRenderState|ParabolaPointerRenderState} values.</p>
@@ -425,7 +425,7 @@ std::shared_ptr<Pointer> PointerScriptingInterface::buildLaserPointer(const Poin
  *     [defaultRenderStates] 
  *     <p>A set of visual states that can be switched among using {@link Pointers.setRenderState}. These define the visual
  *     appearance of the pointer when it is not intersecting something.</p>
- *     <p>When setting using {@link Pointers.createPointer}, an array of
+ *     <p>When setting using {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer}, an array of
  *     {@link Pointers.DefaultParabolaPointerRenderState|DefaultParabolaPointerRenderState} values.</p>
  *     <p>When getting using {@link Pointers.getPointerProperties}, an object mapping render state names to
  *     {@link Pointers.DefaultParabolaPointerRenderState|DefaultParabolaPointerRenderState} values.</p>

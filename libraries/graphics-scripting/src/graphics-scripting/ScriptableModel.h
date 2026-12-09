@@ -17,7 +17,7 @@ namespace scriptable {
     using ScriptableMeshes = QVector<scriptable::ScriptableMeshPointer>;
 
     /*@jsdoc
-     * A handle to in-memory model data such as may be used in displaying avatars, 3D entities, or 3D overlays in the rendered 
+     * A handle to in-memory model data such as may be used in displaying avatars or 3D entities in the rendered 
      * scene. Changes made to the model are visible only to yourself; they are not persisted.
      * <p>Note: The model may be used for more than one instance of an item displayed in the scene. Modifying the model updates 
      * all instances displayed.</p>
