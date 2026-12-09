@@ -953,6 +953,13 @@ td.warningTitle {
   text-shadow: 1px 1px 3px #000000;
 }
 
+.metaverseDescription {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
 .metaverseRegion {
     font-size: 10px;
     font-style: none;
@@ -1248,4 +1255,24 @@ td.detailUserCountHeader {
     border: 1px solid #999999;
     background-color: #999999;
     text-align: center;
+}
+
+font.welcome {
+    font-size: 10px;
+    border: 1px solid #bbbbbb;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+    padding: 1px 2px;
+    border-radius: 6px;
+    background-color: rgba(0,0,0,0.3);
+    color: #bbbbbb;
+    text-shadow: none !important;
+    margin-left: 25px;
+}
+
+font.welcome:hover {
+    color: #eeeeee;
+    border: 1px solid #eeeeee;
+    background-color: rgba(0,0,0,0.4);
 }
