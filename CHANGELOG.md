@@ -109,7 +109,7 @@ This project does **not** adhere to [Semantic Versioning](https://semver.org/spe
 - Disabled fade effect on unsupported entity types (PR2063)
 - Clarified accepted pitch for sound entities (PR2065)
 - Fixed a regression which caused Overte to deadlock when taking a screenshot (PR2084)
-- Fixed a performance regresssion in conjunction with the VR keybord (PR2077)
+- Fixed a performance regression in conjunction with the VR keyboard (PR2077)
     This greatly improves performance on weak CPUs and CPUs with low single core performance.
 - Disabled "You are available in undefined" notification (PR2057)
 - Fixed a server crash when running an Assignment Client script (PR2082)
@@ -177,7 +177,7 @@ This project does **not** adhere to [Semantic Versioning](https://semver.org/spe
 - Added Conan binary cache uploads to our CI pipeline, resulting in prebuilt binaries being downloaded from our Artifactory in some cases (PR1952)
 - Switched building dependencies with C++20 on Windows (PR1978)
 - Added Conan Linux profile, simplifying the `conan install` command (PR2074)
-- Building with `OVERTE_USE_SYSTEM_LIBS` now disabled AppImage creating (PR2109)
+- Building with `OVERTE_USE_SYSTEM_LIBS` now disables AppImage creating (PR2109)
 - Fixed building with `OVERTE_MEMORY_DEBUGGING` (PR2174)
 - Shader generator is now quiet by default (PR2188)
 - Replaced dependency on Polyvox with an internal implementation (PR2026)
