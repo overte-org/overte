@@ -1,3 +1,8 @@
 [
-    {"node": "https://mv.overte.org/server"}
+    {
+        "node": "https://mv.overte.org/server",
+        "name": "Overte",
+        "description": "Overte community.",
+        "default_place": "overte_hub"
+    }
 ]

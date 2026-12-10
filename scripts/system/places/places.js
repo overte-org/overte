@@ -3,7 +3,7 @@
 //  places.js
 //
 //  Created by Alezia Kurdis, January 1st, 2022.
-//  Copyright 2022-2025 Overte e.V.
+//  Copyright 2022-2026 Overte e.V.
 //
 //  Generate an explore app based on the differents source of placename data.
 //
@@ -303,23 +303,16 @@
     }
 
     function getFederationData() {
-        /*
-        //If federation.json is got from the Metaverse Server (not implemented yet)
-        var fedDirectoryUrl = AccountServices.metaverseServerURL + "/federation.json";
+        var fedDirectoryUrl = AccountServices.metaverseServerURL + "/api/v1/federation";
         var extractedFedData = getContent(fedDirectoryUrl);
-        */
-
-        /*
-        //If federation.json is got from a web storage
-        var fedDirectoryUrl = ROOT + "federation.json"; + "?version=" + Math.floor(Math.random() * 999999);
-        var extractedFedData = getContent(fedDirectoryUrl);
-        */
-
-        //if federation.json is local, on the user installation
-        var extractedFedData = JSON.stringify(Script.require("./federation.json"));
-
+        httpRequest = null;
+        
+        //fallback on the local federation.json file
+        if (extractedFedData === "") {
+            extractedFedData = JSON.stringify(Script.require("./federation.json"));
+        }
+        
         return extractedFedData;
-
     }
 
     function buildMetaverseServerList () {
@@ -335,7 +328,7 @@
             federation = [];
         }        
         var currentFound = false;
-        var region, pinned, fetch, order, metaverse;
+        var region, pinned, fetch, order, metaverse, metaverseName, metaverseDescription, metaverseDefaultPlace;
         for (var i=0; i < federation.length; i++) {
             if (federation[i].node === AccountServices.metaverseServerURL) {
                 region = "local";
@@ -350,12 +343,33 @@
                 pinned = false;
             }
             
+            if (federation[i].name !== undefined) {
+                metaverseName = federation[i].name;
+            } else {
+                metaverseName = "";
+            }
+
+            if (federation[i].description !== undefined) {
+                metaverseDescription = federation[i].description;
+            } else {
+                metaverseDescription = "";
+            }
+
+            if (federation[i].default_place !== undefined) {
+                metaverseDefaultPlace = federation[i].default_place;
+            } else {
+                metaverseDefaultPlace = "";
+            }
+            
             metaverse = {
                 "url": federation[i].node,
                 "region": region,
                 "fetch": fetch,
                 "pinned": pinned,
-                "order": order
+                "order": order,
+                "name": metaverseName,
+                "description": metaverseDescription,
+                "default_place": metaverseDefaultPlace
             };
             metaverseServers.push(metaverse);
         }
@@ -365,7 +379,10 @@
                 "region": "local",
                 "fetch": true,
                 "pinned": false,
-                "order": "A"
+                "order": "A",
+                "name": metaverseName,
+                "description": metaverseDescription,
+                "default_place": metaverseDefaultPlace
             };
             metaverseServers.push(metaverse);
         }
@@ -422,14 +439,16 @@
 
     function getContent(url) {
         httpRequest = new XMLHttpRequest();
-        httpRequest.open("GET", url, false); // false for synchronous request
-        httpRequest.setRequestHeader("Cache-Control", "no-cache");
-        httpRequest.timeout = REQUEST_TIMEOUT;
-        httpRequest.ontimeout=function(){ 
-            return ""; 
-        };        
-        httpRequest.send( null );
-        return httpRequest.responseText;
+        try {
+            httpRequest.open("GET", url, false); // false for synchronous request
+            httpRequest.setRequestHeader("Cache-Control", "no-cache");
+            httpRequest.timeout = REQUEST_TIMEOUT;
+            httpRequest.send(null);
+            return httpRequest.responseText;
+        } catch (e) {
+            print("getContent error: " + url + " - " + e);
+            return "";
+        }
     }
 
     function processData(metaverseInfo){

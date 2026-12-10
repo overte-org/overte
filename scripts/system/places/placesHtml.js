@@ -2,7 +2,7 @@
 //  placesHtml.js
 //
 //  Created by Alezia Kurdis, August 30th, 2025.
-//  Copyright 2025 Overte e.V.
+//  Copyright 2025-2026 Overte e.V.
 //
 //  javascript for the HTML UI of the Places App.
 //
@@ -211,9 +211,17 @@ function generateContent() {
 
             var regionStyle = "";
             if (metaverseList[m].order === "A") {
-                regionStyle = " style='background-color: #574000;'";
+                if (metaverseList[m].name === "") {
+                    regionStyle = " style='background-color: #574000;";
+                } else {
+                    regionStyle = " style='background-color: #574000; height: 110px;'";
+                }
             } else if (metaverseList[m].order === "F") {
-                regionStyle = " style='background-color: #00571e;'";
+                if (metaverseList[m].name === "") {
+                    regionStyle = " style='background-color: #00571e;";
+                } else {
+                    regionStyle = " style='background-color: #00571e; height: 110px;'";
+                }
             } else if (metaverseList[m].order === "Z") { 
                 regionStyle = " style='background-color: #004d57;'";
             }
@@ -226,7 +234,7 @@ function generateContent() {
             formattedMetaverseList = formattedMetaverseList + "<div class = 'placeEntry' id='place-" + metaverseList[m].url + "'" + regionStyle + "><div class = 'blur'>";
             formattedMetaverseList = formattedMetaverseList + "<table class='placeTable'>";
             formattedMetaverseList = formattedMetaverseList + "    <tr valign = 'top'>";
-            formattedMetaverseList = formattedMetaverseList + "        <td width='2%'></td>";                                
+            formattedMetaverseList = formattedMetaverseList + "        <td width='2%'></td>";
             formattedMetaverseList = formattedMetaverseList + "        <td align='left' width='75%' ><font class= 'metaverseTitle region-" + metaverseList[m].region.toUpperCase() + "' >" + serverInError + metaverseList[m].url + "</font></td>";
             if (!metaverseList[m].pinned) {
                 formattedMetaverseList = formattedMetaverseList + "        <td align='right' ><span style='padding: 0%; cursor: pointer;' onclick='pinMetaverse(" + m + ", true);'><img src='icons/notpinned.png' width='26' height='26' draggable='false'></span></td>";
@@ -234,6 +242,24 @@ function generateContent() {
                 formattedMetaverseList = formattedMetaverseList + "        <td align='right' ><span style='padding: 0%; cursor: pointer;' onclick='pinMetaverse(" + m + ", false);'><img src='icons/pinned.png' width='26' height='26' draggable='false'></span></td>";                        
             }
             formattedMetaverseList = formattedMetaverseList + "    </tr>";
+
+            if (metaverseList[m].region.toUpperCase() !== "EXTERNAL") {
+                if (metaverseList[m].name !== "") {
+                    
+                    var shortMetaverseDescription = metaverseList[m].description.substr(0, 55);
+                    if (shortMetaverseDescription.slice(-1) !== ".") {
+                        shortMetaverseDescription = shortMetaverseDescription + "...";
+                    }
+                    var metaverseHome = "";
+                    if (metaverseList[m].default_place !== "" && metaverseList[m].region.toUpperCase() === "LOCAL") {
+                        var homeUrl = "hifi://" + metaverseList[m].default_place;
+                        metaverseHome = "<span onclick='teleport(" + '"", "' + homeUrl + '"' + "); return false;'><font class='welcome'>Welcome area</font></span>";
+                    }
+                    
+                    formattedMetaverseList = formattedMetaverseList + "<tr><td width='2%'></td><td align='left' colspan='2'><font class= 'metaverseTitle' >" + metaverseList[m].name + " " + metaverseHome + "</font></td></tr>";
+                    formattedMetaverseList = formattedMetaverseList + "<tr><td width='2%'></td><td align='left' colspan='2'><font class= 'metaverseDescription' >" + shortMetaverseDescription + "</font></td></tr>";
+                }
+            }
             formattedMetaverseList = formattedMetaverseList + "</table>";
 
             formattedMetaverseList = formattedMetaverseList + "<table class='placeTable'>";
