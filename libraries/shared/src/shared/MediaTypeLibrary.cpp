@@ -11,6 +11,9 @@
 
 #include "MediaTypeLibrary.h"
 
+#include <algorithm>
+#include <cctype>
+
 MediaType MediaType::NONE = MediaType("");
 
 MediaTypeLibrary::ID MediaTypeLibrary::registerMediaType(const MediaType& mediaType) {
@@ -57,6 +60,7 @@ MediaTypeLibrary::ID MediaTypeLibrary::findMediaTypeForURL(const hifi::URL& url)
     std::size_t extensionSeparator = urlString.rfind('.');
     if (extensionSeparator != std::string::npos) {
         std::string detectedExtension = urlString.substr(extensionSeparator + 1);
+        std::transform(detectedExtension.begin(), detectedExtension.end(), detectedExtension.begin(), ::tolower);
         for (auto& supportedFormat : _mediaTypes) {
             for (auto& extension : supportedFormat.mediaType.extensions) {
                 if (extension == detectedExtension) {
