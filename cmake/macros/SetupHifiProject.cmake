@@ -46,6 +46,8 @@ macro(SETUP_HIFI_PROJECT)
   endforeach()
   target_link_libraries(${TARGET_NAME} ${CMAKE_THREAD_LIBS_INIT})
 
+  EnableLinktimeOptimization()
+
   target_glm()
 
 endmacro()

@@ -1,4 +1,5 @@
 set(TARGET_NAME shaders)
+set(${TARGET_NAME}_DISABLE_LTO TRUE)
 autoscribe_shader_libs(gpu graphics display-plugins procedural render render-utils entities-renderer)
 setup_hifi_library(Gui)
 add_dependencies(${TARGET_NAME} scribed_shaders spirv_shaders reflected_shaders)

@@ -100,6 +100,7 @@ set(OVERTE_JSDOC_CONSOLE_AUTOCOMPLETION ON CACHE BOOL "Generate console auto com
 set(OVERTE_USE_SENTRY OFF CACHE BOOL "Build with Sentry crash reporting.")
 set(OVERTE_BACKTRACE_URL "" CACHE STRING "URL to an endpoint for uploading crash-dumps. For example Sentry.")
 set(OVERTE_BACKTRACE_TOKEN "" CACHE STRING "Token used to identify this build, for use in uploading crash-dumps.")
+set(OVERTE_ENABLE_LTO ON CACHE BOOL "Enable link-time optimization on all targets.")
 
 if (ANDROID OR UWP)
     set(OVERTE_BUILD_SERVER OFF CACHE BOOL FORCE "Overwritten (mobile build)")
