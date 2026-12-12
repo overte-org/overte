@@ -12,21 +12,7 @@
 
 macro(add_sentry)
   if (OVERTE_USE_SENTRY)
-    if (OVERTE_BACKTRACE_URL STREQUAL "")
-        message(FATAL_ERROR "Sentry is enabled, but -DOVERTE_BACKTRACE_URL is empty!")
-    endif()
-    if (OVERTE_BACKTRACE_TOKEN STREQUAL "")
-        message(FATAL_ERROR "Sentry is enabled, but -DOVERTE_BACKTRACE_TOKEN is empty!")
-    endif()
-
-    find_package(Sentry QUIET REQUIRED)
-
-    add_definitions(-DHAS_SENTRY)
-    add_definitions(-DOVERTE_BACKTRACE_URL=\"${OVERTE_BACKTRACE_URL}\")
-    add_definitions(-DOVERTE_BACKTRACE_TOKEN=\"${OVERTE_BACKTRACE_TOKEN}\")
-
-    target_link_libraries(${TARGET_NAME} sentry-native::sentry-native)
-
+    link_sentry()
 
     # Find and pass crashpad_hander to CPack for packaging. crashpad_handler is used for sending crash reports to Sentry.
     find_program(CRASHPAD_HANDLER_EXECUTABLE crashpad_handler PATHS "${sentry_INCLUDE_DIR}/../bin/" NO_DEFAULT_PATH)
@@ -41,5 +27,5 @@ macro(add_sentry)
       POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy ${CRASHPAD_HANDLER_EXECUTABLE} "$<TARGET_FILE_DIR:${TARGET_NAME}>/"
     )
-  endif ()
+  endif()
 endmacro()
