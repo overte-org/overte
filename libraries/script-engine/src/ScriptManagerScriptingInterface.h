@@ -44,7 +44,7 @@
  *       <li><code>"agent"</code>: An assignment client script.</li>
  *     </ul>
  *     <em>Read-only.</em>
- * @property {string} filename - The filename of the script file.
+ * @property {string} fileName - The filename of the script file.
  *     <em>Read-only.</em>
  * @property {Script.ResourceBuckets} ExternalPaths - External resource buckets.
  */
