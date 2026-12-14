@@ -11,7 +11,8 @@
 const char* textAlignmentNames[] = {
     "left",
     "center",
-    "right"
+    "right",
+    "justified"
 };
 
 static const size_t TEXT_ALIGNMENT_NAMES = (sizeof(textAlignmentNames) / sizeof(textAlignmentNames[0]));

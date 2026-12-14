@@ -36,7 +36,7 @@ class ScriptEngine;
 /*@jsdoc
  * The result of a {@link PickRay} search using {@link Overlays.findRayIntersection|findRayIntersection}.
  * @typedef {object} Overlays.RayToOverlayIntersectionResult
- * @property {boolean} intersects - <code>true</code> if the {@link PickRay} intersected with a 3D overlay, otherwise
+ * @property {boolean} intersects - <code>true</code> if the {@link PickRay} intersected with a local entity, otherwise
  *     <code>false</code>.
  * @property {Uuid} overlayID - The UUID of the local entity that was intersected.
  * @property {number} distance - The distance from the {@link PickRay} origin to the intersection point.
@@ -122,16 +122,15 @@ public:
 public slots:
     /*@jsdoc
      * Adds an overlay to the scene.
+     * <p>To create a 3D object, create a local entity using {@link Entities.addEntity} instead.</p>
      * @function Overlays.addOverlay
      * @param {Overlays.OverlayType} type - The type of the overlay to add.
      * @param {Overlays.OverlayProperties} properties - The properties of the overlay to add.
      * @returns {Uuid} The ID of the newly created overlay if successful, otherwise {@link Uuid(0)|Uuid.NONE}.
-     * @example <caption>Add a cube overlay in front of your avatar.</caption>
-     * var overlay = Overlays.addOverlay("cube", {
-     *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
-     *     rotation: MyAvatar.orientation,
-     *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
-     *     solid: true
+     * @example <caption>Add a rectangle overlay.</caption>
+     * var overlay = Overlays.addOverlay("rectangle", {
+     *     bounds: { x: 100, y: 100, width: 200, height: 100 },
+     *     color: { red: 255, green: 255, blue: 255 }
      * });
      */
     QUuid addOverlay(const QString& type, const QVariant& properties);
@@ -151,13 +150,11 @@ public slots:
      * @param {Uuid} id - The ID of the overlay (or entity) to edit.
      * @param {Overlays.OverlayProperties} properties - The properties changes to make.
      * @returns {boolean} <code>false</code> if Interface is exiting. Otherwise, if a 2D overlay then <code>true</code> always,
-     *    and if a 3D overlay then <code>true</code> if the overlay was found and edited, otherwise <code>false</code>.
-     * @example <caption>Add an overlay in front of your avatar then change its color.</caption>
-     * var overlay = Overlays.addOverlay("cube", {
-     *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
-     *     rotation: MyAvatar.orientation,
-     *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
-     *     solid: true
+     *    and if a local entity then <code>true</code> if the overlay was found and edited, otherwise <code>false</code>.
+     * @example <caption>Add an overlay then change its color.</caption>
+     * var overlay = Overlays.addOverlay("rectangle", {
+     *     bounds: { x: 100, y: 100, width: 200, height: 100 },
+     *     color: { red: 255, green: 255, blue: 255 }
      * });
      *
      * var success = Overlays.editOverlay(overlay, {
@@ -173,18 +170,14 @@ public slots:
      * @param propertiesById {object.<Uuid, Overlays.OverlayProperties>} - An object with overlay (or entity) IDs as keys and
      *     {@link Overlays.OverlayProperties|OverlayProperties} edits to make as values.
      * @returns {boolean} <code>false</code> if Interface is exiting, otherwise <code>true</code>.
-     * @example <caption>Create two overlays in front of your avatar then change their colors.</caption>
-     * var overlayA = Overlays.addOverlay("cube", {
-     *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: -0.3, y: 0, z: -3 })),
-     *     rotation: MyAvatar.orientation,
-     *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
-     *     solid: true
+     * @example <caption>Create two overlays then change their colors.</caption>
+     * var overlayA = Overlays.addOverlay("rectangle", {
+     *     bounds: { x: 100, y: 100, width: 200, height: 100 },
+     *     color: { red: 255, green: 255, blue: 255 }
      * });
-     * var overlayB = Overlays.addOverlay("cube", {
-     *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0.3, y: 0, z: -3 })),
-     *     rotation: MyAvatar.orientation,
-     *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
-     *     solid: true
+     * var overlayB = Overlays.addOverlay("rectangle", {
+     *     bounds: { x: 300, y: 100, width: 200, height: 100 },
+     *     color: { red: 255, green: 255, blue: 255 }
      * });
      *
      * var overlayEdits = {};
@@ -207,34 +200,32 @@ public slots:
      * @function Overlays.getOverlayType
      * @param {Uuid} id - The ID of the overlay to get the type of.
      * @returns {Overlays.OverlayType} The type of the overlay if found, otherwise <code>"unknown"</code>.
-     * @example <caption>Create an overlay in front of your avatar then get and report its type.</caption>
-     * var overlay = Overlays.addOverlay("cube", {
-     *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
-     *     rotation: MyAvatar.orientation,
-     *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
-     *     solid: true
+     * @example <caption>Create an overlay then get and report its type.</caption>
+     * var overlay = Overlays.addOverlay("rectangle", {
+     *     bounds: { x: 100, y: 100, width: 200, height: 100 },
+     *     color: { red: 255, green: 255, blue: 255 }
      * });
      * var type = Overlays.getOverlayType(overlay);
-     * print("Type: " + type); // cube
+     * print("Type: " + type); // rectangle
      */
     QString getOverlayType(const QUuid& id);
 
     /*@jsdoc
      * Gets an overlay's (or entity's) script object. In particular, this is useful for accessing a
-     * <code>{@link Overlays.OverlayProperties-Web3D|"web3d"}</code> overlay's <code>EventBridge</code> script object to
+     * <code>{@link Entities.EntityProperties-Web|Web}</code> entity's <code>EventBridge</code> script object to
      * exchange messages with the web page script.
-     * <p>To send a message from an Interface script to a <code>"web3d"</code> overlay over its event bridge:</p>
-     * <pre class="prettyprint"><code>var overlayObject = Overlays.getOverlayObject(overlayID);
-     * overlayObject.emitScriptEvent(message);</code></pre>
-     * <p>To receive a message from a <code>"web3d"</code> overlay over its event bridge in an Interface script:</p>
-     * <pre class="prettyprint"><code>var overlayObject = Overlays.getOverlayObject(overlayID);
-     * overlayObject.webEventReceived.connect(function(message) {
-     *     ...
-     * };</code></pre>
+     * <p>To send a message from an Interface script to a <code>Web</code> entity over its event bridge:</p>
+     * <pre class="prettyprint"><code>var entityObject = Entities.getEntityObject(entityID);
+     * entityObject.emitScriptEvent(message);</code></pre>
+     * <p>To receive a message from a <code>Web</code> entity over its event bridge in an Interface script:</p>
+     * <pre class="prettyprint"><code>var entityObject = Entities.getEntityObject(entityID);
+     * entityObject.webEventReceived.connect(function(message) {
+     *     print("Message received: " + message);
+     * });</code></pre>
      * @function Overlays.getOverlayObject
      * @param {Uuid} overlayID - The ID of the overlay to get the script object of.
      * @returns {object} The script object for the overlay if found.
-     * @example <caption>Exchange messages with a <code>"web3d"</code> overlay.</caption>
+     * @example <caption>Exchange messages with a <code>Web</code> local entity.</caption>
      * // HTML file, name: "web3d.html".
      * <!DOCTYPE html>
      * <html>
@@ -260,31 +251,31 @@ public slots:
      * </html>
      *
      * // Interface script file.
-     * var web3DOverlay = Overlays.addOverlay("web3d", {
+     * var webEntity = Entities.addEntity({
      *     type: "Web",
      *     position : Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y : 0.5, z : -3 })),
      *     rotation : MyAvatar.orientation,
      *     sourceUrl : Script.resolvePath("web3d.html"),
      *     alpha : 1.0
-     *     });
+     *     }, "local");
      *
-     * var overlayObject;
+     * var entityObject;
      *
      * function onWebEventReceived(message) {
      *     // Message received.
      *     print("Message received: " + message);
      *
      *     // Send a message back.
-     *     overlayObject.emitScriptEvent(message + " back");
+     *     entityObject.emitScriptEvent(message + " back");
      * }
      *
      * Script.setTimeout(function() {
-     *     overlayObject = Overlays.getOverlayObject(web3DOverlay);
-     *     overlayObject.webEventReceived.connect(onWebEventReceived);
+     *     entityObject = Entities.getEntityObject(webEntity);
+     *     entityObject.webEventReceived.connect(onWebEventReceived);
      * }, 500);
      *
      * Script.scriptEnding.connect(function() {
-     *     Overlays.deleteOverlay(web3DOverlay);
+     *     Entities.deleteEntity(webEntity);
      * });
      */
     QObject* getOverlayObject(const QUuid& id);
@@ -309,7 +300,7 @@ public slots:
     QUuid getOverlayAtPoint(const glm::vec2& point);
 
     /*@jsdoc
-     * Finds the closest 3D overlay (or local entity) intersected by a {@link PickRay}.
+     * Finds the closest local entity intersected by a {@link PickRay}.
      * @function Overlays.findRayIntersection
      * @param {PickRay} pickRay - The PickRay to use for finding overlays.
      * @param {boolean} [precisionPicking=false] - <code>true</code> to pick against precise meshes, <code>false</code> to pick
@@ -323,14 +314,15 @@ public slots:
      *     <code>{@link Entities.EntityProperties|collisionless}</code> should be searched.
      * @returns {Overlays.RayToOverlayIntersectionResult} The result of the search for the first intersected overlay (or local
      *     entity.
-     * @example <caption>Create a cube overlay in front of your avatar. Report 3D overlay intersection details for mouse
-     *     clicks.</caption>
-     * var overlay = Overlays.addOverlay("cube", {
+     * @example <caption>Create a box local entity in front of your avatar. Report local entity intersection details for mouse
+     * clicks.</caption>
+     * var entityID = Entities.addEntity({
+     *     type: "Box",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
      *     rotation: MyAvatar.orientation,
      *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
      *     solid: true
-     * });
+     * }, "local");
      *
      * Controller.mousePressEvent.connect(function (event) {
      *     var pickRay = Camera.computePickRay(event.x, event.y);
@@ -346,30 +338,32 @@ public slots:
                                                        bool collidableOnly = false);
 
     /*@jsdoc
-     * Gets a list of visible 3D overlays (local entities) with bounding boxes that touch a search sphere.
+     * Gets a list of visible local entities with bounding boxes that touch a search sphere.
      * @function Overlays.findOverlays
      * @param {Vec3} center - The center of the search sphere.
      * @param {number} radius - The radius of the search sphere.
      * @returns {Uuid[]} The IDs of the overlays (local entities) that are visible and have bounding boxes that touch a search
      *     sphere.
-     * @example <caption>Create two overlays in front of your avatar then search for overlays near your avatar.</caption>
-     * var overlayA = Overlays.addOverlay("cube", {
+     * @example <caption>Create two box local entities in front of your avatar then search for entities near your avatar.</caption>
+     * var entityA = Entities.addEntity({
+     *     type: "Box",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: -0.3, y: 0, z: -3 })),
      *     rotation: MyAvatar.orientation,
      *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
      *     solid: true
-     * });
-     * print("Overlay A: " + overlayA);
-     * var overlayB = Overlays.addOverlay("cube", {
+     * }, "local");
+     * print("Entity A: " + entityA);
+     * var entityB = Entities.addEntity({
+     *     type: "Box",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0.3, y: 0, z: -3 })),
      *     rotation: MyAvatar.orientation,
      *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
      *     solid: true
-     * });
-     * print("Overlay B: " + overlayB);
+     * }, "local");
+     * print("Entity B: " + entityB);
      *
-     * var overlaysFound = Overlays.findOverlays(MyAvatar.position, 5.0);
-     * print("Overlays found: " + JSON.stringify(overlaysFound));
+     * var entitiesFound = Overlays.findOverlays(MyAvatar.position, 5.0);
+     * print("Entities found: " + JSON.stringify(entitiesFound));
      */
     QVector<QUuid> findOverlays(const glm::vec3& center, float radius);
 
@@ -395,24 +389,25 @@ public slots:
 
     /*@jsdoc
      * Calculates the size of some text in a text overlay (or entity). The overlay (or entity) need not be set visible.
-     * <p><strong>Note:</strong> The size of text in a 3D overlay (or entity) cannot be calculated immediately after the
+     * <p><strong>Note:</strong> The size of text in a local entity cannot be calculated immediately after the
      * overlay (or entity) is created; a short delay is required while the overlay (or entity) finishes being created.</p>
      * @function Overlays.textSize
      * @param {Uuid} id - The ID of the overlay (or entity) to use for calculation.
      * @param {string} text - The string to calculate the size of.
      * @returns {Size} The size of the <code>text</code> if the object is a text overlay (or entity), otherwise
-     *     <code>{ height: 0, width : 0 }</code>. If the object is a 2D overlay, the size is in pixels; if the object is a 3D
-     *     overlay (or entity), the size is in meters.
+     *     <code>{ height: 0, width : 0 }</code>. If the object is a 2D overlay, the size is in pixels; if the object is a local entity, the size is in meters.
      * @example <caption>Calculate the size of "hello" in a 3D text entity.</caption>
-     * var overlay = Overlays.addOverlay("text3d", {
+     * var entityID = Entities.addEntity({
+     *     type: "Text",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -2 })),
      *     rotation: MyAvatar.orientation,
      *     lineHeight: 0.2,
+     *     text: "hello",
      *     visible: false
-     * });
+     * }, "local");
      *
      * Script.setTimeout(function() {
-     *     var textSize = Overlays.textSize(overlay, "hello");
+     *     var textSize = Overlays.textSize(entityID, "hello");
      *     print("Size of \"hello\": " + JSON.stringify(textSize));
      * }, 500);
      */
@@ -445,23 +440,24 @@ public slots:
      * @function Overlays.sendMousePressOnOverlay
      * @param {Uuid} id - The ID of the overlay (or local entity) to generate a mouse press event on.
      * @param {PointerEvent} event - The mouse press event details.
-     * @example <caption>Create a 2D rectangle overlay plus a 3D cube overlay and generate mousePressOnOverlay events for the
+     * @example <caption>Create a 2D rectangle overlay plus a 3D box local entity and generate mousePressOnOverlay events for the
      * 2D overlay.</caption>
-     * var overlay3D = Overlays.addOverlay("cube", {
+     * var entity3D = Entities.addEntity({
+     *     type: "Box",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
      *     rotation: MyAvatar.orientation,
      *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
      *     solid: true
-     * });
-     * print("3D overlay: " + overlay);
+     * }, "local");
+     * print("Local entity: " + entity3D);
      *
      * var overlay2D = Overlays.addOverlay("rectangle", {
      *     bounds: { x: 100, y: 100, width: 200, height: 100 },
      *     color: { red: 255, green: 255, blue: 255 }
      * });
-     * print("2D overlay: " + overlay);
+     * print("2D overlay: " + overlay2D);
      *
-     * // Overlays.mousePressOnOverlay by default applies only to 3D overlays.
+     * // Overlays.mousePressOnOverlay by default applies only to local entities.
      * Overlays.mousePressOnOverlay.connect(function(overlayID, event) {
      *     print("Clicked: " + overlayID);
      * });
@@ -545,50 +541,52 @@ signals:
      * @function Overlays.overlayDeleted
      * @param {Uuid} id - The ID of the overlay (or entity) that was deleted.
      * @returns {Signal}
-     * @example <caption>Create an overlay then delete it after 1s.</caption>
-     * var overlay = Overlays.addOverlay("cube", {
+     * @example <caption>Create a local entity then delete it after 1s.</caption>
+     * var entityID = Entities.addEntity({
+     *     type: "Box",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
      *     rotation: MyAvatar.orientation,
      *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
      *     solid: true
-     * });
-     * print("Overlay: " + overlay);
+     * }, "local");
+     * print("Entity: " + entityID);
      *
      * Overlays.overlayDeleted.connect(function(overlayID) {
      *     print("Deleted: " + overlayID);
      * });
      * Script.setTimeout(function () {
-     *     Overlays.deleteOverlay(overlay);
+     *     Entities.deleteEntity(entityID);
      * }, 1000);
      */
     void overlayDeleted(const QUuid& id);
 
     /*@jsdoc
-     * Triggered when a mouse press event occurs on an overlay. Only occurs for 3D overlays (unless you use
+     * Triggered when a mouse press event occurs on an overlay. Only occurs for local entities (unless you use
      *     {@link Overlays.sendMousePressOnOverlay|sendMousePressOnOverlay} for a 2D overlay).
      * @function Overlays.mousePressOnOverlay
      * @param {Uuid} id - The ID of the overlay the mouse press event occurred on.
      * @param {PointerEvent} event - The mouse press event details.
      * @returns {Signal}
-     * @example <caption>Create a cube overlay in front of your avatar and report mouse clicks on it.</caption>
-     * var overlay = Overlays.addOverlay("cube", {
+     * @example <caption>Create a box local entity in front of your avatar and report mouse clicks on it.</caption>
+     * var entityID = Entities.addEntity({
+     *     type: "Box",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
      *     rotation: MyAvatar.orientation,
      *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
      *     solid: true
-     * });
-     * print("My overlay: " + overlay);
+     * }, "local");
+     * print("My entity: " + entityID);
      *
      * Overlays.mousePressOnOverlay.connect(function(overlayID, event) {
-     *     if (overlayID === overlay) {
-     *         print("Clicked on my overlay");
+     *     if (overlayID === entityID) {
+     *         print("Clicked on my entity");
      *     }
      * });
      */
     void mousePressOnOverlay(const QUuid& id, const PointerEvent& event);
 
     /*@jsdoc
-     * Triggered when a mouse double press event occurs on an overlay. Only occurs for 3D overlays.
+     * Triggered when a mouse double press event occurs on an overlay. Only occurs for local entities.
      * @function Overlays.mouseDoublePressOnOverlay
      * @param {Uuid} id - The ID of the overlay the mouse double press event occurred on.
      * @param {PointerEvent} event - The mouse double press event details.
@@ -597,7 +595,7 @@ signals:
     void mouseDoublePressOnOverlay(const QUuid& id, const PointerEvent& event);
 
     /*@jsdoc
-     * Triggered when a mouse release event occurs on an overlay. Only occurs for 3D overlays (unless you use
+     * Triggered when a mouse release event occurs on an overlay. Only occurs for local entities (unless you use
      *     {@link Overlays.sendMouseReleaseOnOverlay|sendMouseReleaseOnOverlay} for a 2D overlay).
      * @function Overlays.mouseReleaseOnOverlay
      * @param {Uuid} id - The ID of the overlay the mouse release event occurred on.
@@ -607,7 +605,7 @@ signals:
     void mouseReleaseOnOverlay(const QUuid& id, const PointerEvent& event);
 
     /*@jsdoc
-     * Triggered when a mouse move event occurs on an overlay. Only occurs for 3D overlays (unless you use
+     * Triggered when a mouse move event occurs on an overlay. Only occurs for local entities (unless you use
      *     {@link Overlays.sendMouseMoveOnOverlay|sendMouseMoveOnOverlay} for a 2D overlay).
      * @function Overlays.mouseMoveOnOverlay
      * @param {Uuid} id - The ID of the overlay the mouse moved event occurred on.
@@ -617,35 +615,36 @@ signals:
     void mouseMoveOnOverlay(const QUuid& id, const PointerEvent& event);
 
     /*@jsdoc
-     * Triggered when a mouse press event occurs on something other than a 3D overlay.
+     * Triggered when a mouse press event occurs on something other than a local entity.
      * @function Overlays.mousePressOffOverlay
      * @returns {Signal}
      */
     void mousePressOffOverlay();
 
     /*@jsdoc
-     * Triggered when a mouse double press event occurs on something other than a 3D overlay.
+     * Triggered when a mouse double press event occurs on something other than a local entity.
      * @function Overlays.mouseDoublePressOffOverlay
      * @returns {Signal}
      */
     void mouseDoublePressOffOverlay();
 
     /*@jsdoc
-     * Triggered when a mouse cursor starts hovering over an overlay. Only occurs for 3D overlays (unless you use
+     * Triggered when a mouse cursor starts hovering over an overlay. Only occurs for local entities (unless you use
      *     {@link Overlays.sendHoverEnterOverlay|sendHoverEnterOverlay} for a 2D overlay).
      * @function Overlays.hoverEnterOverlay
      * @param {Uuid} id - The ID of the overlay the mouse moved event occurred on.
      * @param {PointerEvent} event - The mouse move event details.
      * @returns {Signal}
-     * @example <caption>Create a cube overlay in front of your avatar and report when you start hovering your mouse over
+     * @example <caption>Create a box local entity in front of your avatar and report when you start hovering your mouse over
      *     it.</caption>
-     * var overlay = Overlays.addOverlay("cube", {
+     * var entityID = Entities.addEntity({
+     *     type: "Box",
      *     position: Vec3.sum(MyAvatar.position, Vec3.multiplyQbyV(MyAvatar.orientation, { x: 0, y: 0, z: -3 })),
      *     rotation: MyAvatar.orientation,
      *     dimensions: { x: 0.3, y: 0.3, z: 0.3 },
      *     solid: true
-     * });
-     * print("Overlay: " + overlay);
+     * }, "local");
+     * print("Entity: " + entityID);
      * Overlays.hoverEnterOverlay.connect(function(overlayID, event) {
      *     print("Hover enter: " + overlayID);
      * });
@@ -653,7 +652,7 @@ signals:
     void hoverEnterOverlay(const QUuid& id, const PointerEvent& event);
 
     /*@jsdoc
-     * Triggered when a mouse cursor continues hovering over an overlay. Only occurs for 3D overlays (unless you use
+     * Triggered when a mouse cursor continues hovering over an overlay. Only occurs for local entities (unless you use
      *     {@link Overlays.sendHoverOverOverlay|sendHoverOverOverlay} for a 2D overlay).
      * @function Overlays.hoverOverOverlay
      * @param {Uuid} id - The ID of the overlay the hover over event occurred on.
@@ -663,7 +662,7 @@ signals:
     void hoverOverOverlay(const QUuid& id, const PointerEvent& event);
 
     /*@jsdoc
-     * Triggered when a mouse cursor finishes hovering over an overlay. Only occurs for 3D overlays (unless you use
+     * Triggered when a mouse cursor finishes hovering over an overlay. Only occurs for local entities (unless you use
      *     {@link Overlays.sendHoverLeaveOverlay|sendHoverLeaveOverlay} for a 2D overlay).
      * @function Overlays.hoverLeaveOverlay
      * @param {Uuid} id - The ID of the overlay the hover leave event occurred on.

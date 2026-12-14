@@ -1,3 +1,15 @@
+//
+//  CrashHandlerSentry.cpp
+//  libraries/networking/src/crash-handler
+//
+//  Copyright 2026 Overte e.V.
+//
+//  Distributed under the Apache License, Version 2.0.
+//  See the accompanying file LICENSE or http://www.apache.org/licenses/LICENSE-2.0.html
+//
+
+#if HAS_SENTRY
+
 #include "CrashHandlerSentry.h"
 
 #include "sentry.h"
@@ -207,3 +219,5 @@ void CrashHandlerSentry::setGauge(const QString &name, double value, MetricsUnit
     }
     sentry_metrics_gauge(name.toStdString().c_str(), value, toSentryUnit(unit), sentry_value_new_null());
 }
+
+#endif

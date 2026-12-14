@@ -8,7 +8,6 @@
 macro(TARGET_KINECT)
     # Kinect SDK data reader is only available on these platforms
     if (WIN32)
-        #add_dependency_external_projects(kinect)
         find_package(Kinect REQUIRED)
         target_include_directories(${TARGET_NAME} PRIVATE ${KINECT_INCLUDE_DIRS})
         target_link_libraries(${TARGET_NAME} ${KINECT_LIBRARIES})

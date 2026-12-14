@@ -52,11 +52,11 @@ public slots:
 
     /*@jsdoc
      * Stores a value in a named setting. If the setting already exists, its value is overwritten. If the value is
-     * <code>null</code> or <code>undefined</code>, the setting is deleted.
+     * <code>undefined</code>, the setting is deleted. If the value is <code>null</code>, a null value is stored.
      * @function Settings.setValue
      * @param {string} key - The name of the setting. Be sure to use a unique name if creating a new setting.
-     * @param {string|number|boolean|object|undefined} value - The value to store in the setting. If <code>null</code> or
-     *     <code>undefined</code> is specified, the setting is deleted.
+     * @param {string|number|boolean|object|undefined} value - The value to store in the setting. If <code>undefined</code>
+     *     is specified, the setting is deleted. If <code>null</code> is specified, a null value is stored.
      * @example <caption>Store and retrieve an object value.</caption>
      * Settings.setValue("Script Example/My Key", { x: 0, y: 10, z: 0 });
      *

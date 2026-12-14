@@ -80,16 +80,14 @@ public:
      */
 
     /*@jsdoc
-     * Creates a new ray, parabola, or stylus pointer. The pointer can have a wide range of behaviors depending on the 
-     * properties specified. For example, a ray pointer may be a static ray pointer, a mouse ray pointer, or joint ray 
+     * Creates a new ray pointer. The pointer can have a wide range of behaviors depending on the
+     * properties specified. For example, a ray pointer may be a static ray pointer, a mouse ray pointer, or joint ray
      * pointer.
-     * <p><strong>Warning:</strong> Pointers created using this method currently always intersect at least visible and 
+     * <p><strong>Warning:</strong> Pointers created using this method currently always intersect at least visible and
      * collidable things but this may not always be the case.</p>
-     * @function Pointers.createPointer
-     * @param {PickType} type - The type of pointer to create. Cannot be {@link PickType|PickType.Collision}.
-     * @param {Pointers.RayPointerProperties|Pointers.ParabolaPointerProperties|Pointers.StylusPointerProperties} properties - 
-     *     The properties of the pointer, per the pointer <code>type</code>, including the properties of the underlying pick 
-     *     that the pointer uses to do its picking.
+     * @function Pointers.createRayPointer
+     * @param {Pointers.RayPointerProperties} properties - The properties of the pointer, including the properties of the
+     *     underlying pick that the pointer uses to do its picking.
      * @returns {number} The ID of the pointer if successfully created, otherwise <code>0</code>.
      *
      * @example <caption>Create a ray pointer on the left hand that changes color when it's intersecting and that triggers 
@@ -122,7 +120,7 @@ public:
      * var defaultRenderStates = [{ name: "example", distance: 20.0, path: searchPath, end: searchEnd }];
      * 
      * // Create the pointer.
-     * var rayPointer = Pointers.createPointer(PickType.Ray, {
+     * var rayPointer = Pointers.createRayPointer({
      *     joint: "_CAMERA_RELATIVE_CONTROLLER_LEFTHAND",
      *     filter: Picks.PICK_LOCAL_ENTITIES | Picks.PICK_DOMAIN_ENTITIES | Picks.PICK_INCLUDE_NONCOLLIDABLE,
      *     renderStates: renderStates,
@@ -156,6 +154,26 @@ public:
      * Script.scriptEnding.connect(function () {
      *     Pointers.removePointer(rayPointer);
      * });
+     */
+
+    /*@jsdoc
+     * Creates a new stylus pointer.
+     * <p><strong>Warning:</strong> Pointers created using this method currently always intersect at least visible and
+     * collidable things but this may not always be the case.</p>
+     * @function Pointers.createStylusPointer
+     * @param {Pointers.StylusPointerProperties} properties - The properties of the pointer, including the properties of
+     *     the underlying pick that the pointer uses to do its picking.
+     * @returns {number} The ID of the pointer if successfully created, otherwise <code>0</code>.
+     */
+
+    /*@jsdoc
+     * Creates a new parabola pointer.
+     * <p><strong>Warning:</strong> Pointers created using this method currently always intersect at least visible and
+     * collidable things but this may not always be the case.</p>
+     * @function Pointers.createParabolaPointer
+     * @param {Pointers.ParabolaPointerProperties} properties - The properties of the pointer, including the properties
+     *     of the underlying pick that the pointer uses to do its picking.
+     * @returns {number} The ID of the pointer if successfully created, otherwise <code>0</code>.
      */
     // TODO: expand Pointers to be able to be fully configurable with PickFilters
 
@@ -194,7 +212,7 @@ public:
     Q_INVOKABLE void removePointer(unsigned int uid) const { DependencyManager::get<PointerManager>()->removePointer(uid); }
 
     /*@jsdoc
-    * Gets the parameters that were passed in to {@link Pointers.createPointer} to create the pointer when the pointer was 
+    * Gets the parameters that were passed in to {@link Pointers.createRayPointer}, {@link Pointers.createStylusPointer}, or {@link Pointers.createParabolaPointer} to create the pointer when the pointer was 
     * created through a script. 
     * <p><strong>Note:</strong> These properties do not reflect the current state of the pointer. To get the current state 
     * of the pointer, see {@link Pointers.getPointerProperties}.
@@ -253,7 +271,7 @@ public:
      * var defaultRenderStates = [ { name: "example", distance: 20.0, path: searchPath, end: searchEnd } ];
      * 
      * // Create the pointer.
-     * var rayPointer = Pointers.createPointer(PickType.Ray, {
+     * var rayPointer = Pointers.createRayPointer({
      *     joint: "_CAMERA_RELATIVE_CONTROLLER_LEFTHAND",
      *     filter: Picks.PICK_LOCAL_ENTITIES | Picks.PICK_DOMAIN_ENTITIES | Picks.PICK_INCLUDE_NONCOLLIDABLE,
      *     renderStates: renderStates,
@@ -335,7 +353,7 @@ public:
      * ];
      * 
      * // Create the pointer.
-     * var rayPointer = Pointers.createPointer(PickType.Ray, {
+     * var rayPointer = Pointers.createRayPointer({
      *     joint: "_CAMERA_RELATIVE_CONTROLLER_LEFTHAND",
      *     filter: Picks.PICK_LOCAL_ENTITIES | Picks.PICK_DOMAIN_ENTITIES | Picks.PICK_INCLUDE_NONCOLLIDABLE,
      *     renderStates: renderStates,
@@ -493,7 +511,7 @@ public:
      * var defaultRenderStates = [{ name: "example", distance: 20.0, path: searchPath, end: searchEnd }];
      * 
      * // Create the pointer.
-     * var parabolaPointer = Pointers.createPointer(PickType.Parabola, {
+     * var parabolaPointer = Pointers.createParabolaPointer({
      *     joint: "_CAMERA_RELATIVE_CONTROLLER_LEFTHAND",
      *     filter: Picks.PICK_LOCAL_ENTITIES | Picks.PICK_DOMAIN_ENTITIES | Picks.PICK_INCLUDE_NONCOLLIDABLE,
      *     renderStates: renderStates,

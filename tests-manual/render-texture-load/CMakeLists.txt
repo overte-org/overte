@@ -31,9 +31,6 @@ target_glm()
 target_zlib()
 target_quazip()
 
-if (WIN32)
-    add_dependency_external_projects(wasapi)
-endif ()
 
 
 target_bullet()

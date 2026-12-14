@@ -17,7 +17,6 @@ if (FALSE AND APPLE)
     
     include_hifi_library_headers(octree)
     
-    add_dependency_external_projects(LibOVR)
     find_package(LibOVR REQUIRED)
     target_include_directories(${TARGET_NAME} PRIVATE ${LIBOVR_INCLUDE_DIRS})
     find_library(COCOA_LIBRARY Cocoa)

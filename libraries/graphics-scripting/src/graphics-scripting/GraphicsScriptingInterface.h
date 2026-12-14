@@ -45,10 +45,10 @@ public:
 
 public slots:
     /*@jsdoc
-     * Gets a handle to the model data used for displaying an avatar, 3D entity, or 3D overlay.
+     * Gets a handle to the model data used for displaying an avatar or 3D entity.
      * <p>Note: The model data may be used for more than one instance of the item displayed in the scene.</p>
      * @function Graphics.getModel
-     * @param {UUID} id - The ID of the avatar, 3D entity, or 3D overlay.
+     * @param {UUID} id - The ID of the avatar or 3D entity.
      * @returns {GraphicsModel} The model data for the avatar, entity, or overlay, as displayed. This includes the results of
      *     applying any {@link Entities.EntityProperties-Material|Material} entities to the item.
      * @example <caption>Report some details of your avatar's model.</caption>
@@ -68,10 +68,10 @@ public slots:
     scriptable::ScriptableModelPointer getModel(const QUuid& uuid);
 
     /*@jsdoc
-     * Updates the model for an avatar, 3D entity, or 3D overlay in the rendered scene.
+     * Updates the model for an avatar or 3D entity in the rendered scene.
      * @function Graphics.updateModel
-     * @param {Uuid} id - The ID of the avatar, 3D entity, or 3D overlay to update.
-     * @param {GraphicsModel} model - The model to update the avatar, 3D entity, or 3D overlay with.
+     * @param {Uuid} id - The ID of the avatar or 3D entity to update.
+     * @param {GraphicsModel} model - The model to update the avatar or 3D entity with.
      * @returns {boolean} <code>true</code> if the update was completed successfully, <code>false</code> if it wasn't.
      */
     bool updateModel(const QUuid& uuid, const scriptable::ScriptableModelPointer& model);

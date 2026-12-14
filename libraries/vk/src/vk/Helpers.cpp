@@ -24,7 +24,7 @@ const QString& getPipelineCacheFile() {
     static const QString PIPELINE_CACHE_FOLDER{ "" };
     static const QString PIPELINE_CACHE_FILE_NAME{ "pipeline_cache.bin" };
     static const QString PIPELINE_CACHE_FILE = FileUtils::standardPath(PIPELINE_CACHE_FOLDER) + PIPELINE_CACHE_FILE_NAME;
-    return PIPELINE_CACHE_FOLDER;
+    return PIPELINE_CACHE_FILE;
 }
 
 bool vks::util::loadPipelineCacheData(std::vector<uint8_t>& outCache) {

@@ -204,7 +204,8 @@ protected:
     quint64 _rayHitStartTime;
     quint64 _takeoffToInAirStartTime;
     quint64 _jumpButtonDownStartTime;
-    quint32 _jumpButtonDownCount;
+    quint64 _jumpDoubleTapStartTime;
+    quint32 _jumpButtonDownIndex;
     quint32 _takeoffJumpButtonID;
 
     // data for walking up steps

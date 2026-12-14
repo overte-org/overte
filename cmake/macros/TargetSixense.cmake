@@ -7,7 +7,6 @@
 #
 macro(TARGET_SIXENSE)
     if(NOT APPLE)
-        add_dependency_external_projects(sixense)
         find_package(Sixense REQUIRED)
         target_include_directories(${TARGET_NAME} PRIVATE ${SIXENSE_INCLUDE_DIRS})
         target_link_libraries(${TARGET_NAME} ${SIXENSE_LIBRARIES})
