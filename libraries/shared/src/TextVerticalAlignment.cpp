@@ -11,7 +11,8 @@
 const char* textVerticalAlignmentNames[] = {
     "top",
     "bottom",
-    "center"
+    "center",
+    "spread"
 };
 
 static const size_t TEXT_VERTICAL_ALIGNMENT_NAMES = (sizeof(textVerticalAlignmentNames) / sizeof(textVerticalAlignmentNames[0]));
