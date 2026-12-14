@@ -1555,7 +1555,7 @@ void GLTFSerializer::setHFMMaterial(HFMMaterial& hfmMat, const cgltf_material& m
                 }
                 hfmMat._material = mToonMaterial;
             }
-            if (strcmp(extension.name, "MOZ_lightmaps") == 0 && extension.data != nullptr) {
+            if (strcmp(extension.name, "MOZ_lightmap") == 0 && extension.data != nullptr) {
                 QJsonDocument lightmapExtension = QJsonDocument::fromJson(extension.data);
                 if (!lightmapExtension.isNull()) {
                     QJsonObject object = lightmapExtension.object();
