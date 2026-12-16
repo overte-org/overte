@@ -17,9 +17,7 @@
 #include <PathUtils.h>
 #include <Preferences.h>
 #include <SettingHandle.h>
-
-Q_DECLARE_LOGGING_CATEGORY(inputplugins)
-Q_LOGGING_CATEGORY(inputplugins, "hifi.inputplugins")
+#include <input-plugins/InputPluginsLogging.h>
 
 const char* LeapMotionPlugin::NAME = "LeapMotion";
 const char* LeapMotionPlugin::LEAPMOTION_ID_STRING = "Leap Motion";
