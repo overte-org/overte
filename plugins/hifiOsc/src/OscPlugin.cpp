@@ -19,9 +19,7 @@
 #include <StreamUtils.h>
 #include <Preferences.h>
 #include <SettingHandle.h>
-
-Q_DECLARE_LOGGING_CATEGORY(inputplugins)
-Q_LOGGING_CATEGORY(inputplugins, "hifi.inputplugins")
+#include <input-plugins/InputPluginsLogging.h>
 
 const char* OscPlugin::NAME = "Open Sound Control (OSC)";
 const char* OscPlugin::OSC_ID_STRING = "Open Sound Control (OSC)";
