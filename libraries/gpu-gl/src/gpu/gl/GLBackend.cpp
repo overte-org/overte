@@ -57,9 +57,13 @@ BackendPointer GLBackend::createBackend() {
     return result;
 }
 
+#ifdef USE_GL
+
 GLBackend& getBackend() {
     if (!INSTANCE) {
         INSTANCE = static_cast<GLBackend*>(qApp->property(hifi::properties::gl::BACKEND).value<void*>());
     }
     return *INSTANCE;
 }
+
+#endif
