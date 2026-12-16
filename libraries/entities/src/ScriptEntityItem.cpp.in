@@ -71,6 +71,7 @@ void ScriptEntityItem::appendSubclassData(OctreePacketData* packetData, EncodeBi
                                          EntityPropertyFlags& requestedProperties,
                                          EntityPropertyFlags& propertyFlags,
                                          EntityPropertyFlags& propertiesDidntFit,
+                                         bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                          int& propertyCount,
                                          OctreeElement::AppendState& appendState) const {
 
@@ -87,6 +88,8 @@ int ScriptEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Script_ENTITY_READ@
 

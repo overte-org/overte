@@ -79,6 +79,7 @@ void ZoneEntityItem::appendSubclassData(OctreePacketData* packetData, EncodeBits
                                         EntityPropertyFlags& requestedProperties,
                                         EntityPropertyFlags& propertyFlags,
                                         EntityPropertyFlags& propertiesDidntFit,
+                                        bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                         int& propertyCount,
                                         OctreeElement::AppendState& appendState) const {
 
@@ -94,6 +95,8 @@ int ZoneEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data, 
                                                 bool& somethingChanged) {
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Zone_ENTITY_READ@
 

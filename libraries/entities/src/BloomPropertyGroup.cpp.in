@@ -52,6 +52,7 @@ bool BloomPropertyGroup::appendToEditPacket(OctreePacketData* packetData,
                                                   EntityPropertyFlags& requestedProperties,
                                                   EntityPropertyFlags& propertyFlags,
                                                   EntityPropertyFlags& propertiesDidntFit,
+                                                  bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                                   int& propertyCount,
                                                   OctreeElement::AppendState& appendState) const {
 
@@ -62,7 +63,7 @@ bool BloomPropertyGroup::appendToEditPacket(OctreePacketData* packetData,
     return successPropertyFits;
 }
 
-bool BloomPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes) {
+bool BloomPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes, bool wideLengthEncoding) {
 
     int bytesRead = 0;
     bool overwriteLocalData = true;
@@ -120,6 +121,8 @@ int BloomPropertyGroup::readEntitySubclassDataFromBuffer(const unsigned char* da
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Bloom_GROUP_READ@
 

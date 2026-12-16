@@ -42,6 +42,17 @@ void SentPacketHistory::packetSent(uint16_t sequenceNumber, const NLPacket& pack
     _sentPackets.insert(NLPacket::createCopy(packet));
 }
 
+void SentPacketHistory::packetListSent(uint16_t sequenceNumber, const NLPacketList& packetList) {
+    untrackedPacketSent(sequenceNumber);
+
+    QWriteLocker locker(&_packetsLock);
+    const auto& packets = packetList.getPackets();
+    if (!packets.empty()) {
+        auto nlPacket = static_cast<NLPacket*>(packets.front().get());
+        _sentPackets.insert(NLPacket::createCopy(*nlPacket));
+    }
+}
+
 const NLPacket* SentPacketHistory::getPacket(uint16_t sequenceNumber) const {
 
     const int UINT16_RANGE = std::numeric_limits<uint16_t>::max() + 1;

@@ -121,6 +121,7 @@ void ShapeEntityItem::appendSubclassData(OctreePacketData* packetData, EncodeBit
                                          EntityPropertyFlags& requestedProperties,
                                          EntityPropertyFlags& propertyFlags,
                                          EntityPropertyFlags& propertiesDidntFit,
+                                         bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                          int& propertyCount,
                                          OctreeElement::AppendState& appendState) const {
 
@@ -137,6 +138,8 @@ int ShapeEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data,
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Shape_ENTITY_READ@
 

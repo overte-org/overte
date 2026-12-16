@@ -59,6 +59,7 @@ void GridEntityItem::appendSubclassData(OctreePacketData* packetData, EncodeBits
                                         EntityPropertyFlags& requestedProperties,
                                         EntityPropertyFlags& propertyFlags,
                                         EntityPropertyFlags& propertiesDidntFit,
+                                        bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                         int& propertyCount,
                                         OctreeElement::AppendState& appendState) const {
 
@@ -75,6 +76,8 @@ int GridEntityItem::readEntitySubclassDataFromBuffer(const unsigned char* data, 
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @Grid_ENTITY_READ@
 

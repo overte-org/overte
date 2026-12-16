@@ -51,6 +51,7 @@ bool NormalMapAttenuationPropertyGroup::appendToEditPacket(OctreePacketData* pac
                                                   EntityPropertyFlags& requestedProperties,
                                                   EntityPropertyFlags& propertyFlags,
                                                   EntityPropertyFlags& propertiesDidntFit,
+                                                  bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                                   int& propertyCount,
                                                   OctreeElement::AppendState& appendState) const {
 
@@ -61,7 +62,7 @@ bool NormalMapAttenuationPropertyGroup::appendToEditPacket(OctreePacketData* pac
     return successPropertyFits;
 }
 
-bool NormalMapAttenuationPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes) {
+bool NormalMapAttenuationPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes, bool wideLengthEncoding) {
 
     int bytesRead = 0;
     bool overwriteLocalData = true;
@@ -119,6 +120,8 @@ int NormalMapAttenuationPropertyGroup::readEntitySubclassDataFromBuffer(const un
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @NormalMapAttenuation_GROUP_READ@
 

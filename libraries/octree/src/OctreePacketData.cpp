@@ -60,6 +60,7 @@ void OctreePacketData::reset() {
     _compressedBytes = 0;
     _bytesInUseLastCheck = 0;
     _dirty = false;
+    _wideLengthEncoding = false;
 
     _bytesOfOctalCodes = 0;
     _bytesOfBitMasks = 0;
@@ -546,6 +547,14 @@ bool OctreePacketData::appendValue(bool value) {
 bool OctreePacketData::appendValue(const QString& string) {
     // TODO: make this a ByteCountCoded leading byte
     QByteArray utf8Array = string.toUtf8();
+    if (_wideLengthEncoding) {
+        uint32_t length = utf8Array.length(); // no NULL
+        bool success = appendValue(length);
+        if (success) {
+            success = appendRawData((const unsigned char*)utf8Array.constData(), length);
+        }
+        return success;
+    }
     uint16_t length = utf8Array.length(); // no NULL
     bool success = appendValue(length);
     if (success) {
@@ -570,10 +579,18 @@ bool OctreePacketData::appendValue(const QUuid& uuid) {
 
 bool OctreePacketData::appendValue(const QByteArray& bytes) {
     // TODO: make this a ByteCountCoded leading byte
+    if (_wideLengthEncoding) {
+        uint32_t length = bytes.size();
+        bool success = appendValue(length);
+        if (success) {
+            success = appendRawData((const unsigned char*)bytes.constData(), bytes.size());
+        }
+        return success;
+    }
     uint16_t length = bytes.size();
     bool success = appendValue(length);
     if (success) {
-        success = appendRawData((const unsigned char*)bytes.constData(), bytes.size());
+        success = appendRawData((const unsigned char*)bytes.constData(), length);
     }
     return success;
 }
@@ -677,6 +694,10 @@ void OctreePacketData::loadFinalizedContent(const unsigned char* data, int lengt
 
         if (_enableCompression) {
             _compressedBytes = length;
+            if (_compressedBytes > _compressedByteArray.size()) {
+                _compressedByteArray.resize(_compressedBytes);
+                _compressed = (unsigned char*)_compressedByteArray.data();
+            }
             memcpy(_compressed, data, _compressedBytes);
 
             QByteArray compressedData;
@@ -695,6 +716,12 @@ void OctreePacketData::loadFinalizedContent(const unsigned char* data, int lengt
             _bytesAvailable -= uncompressedData.size();
             memcpy(_uncompressed, uncompressedData.constData(), _bytesInUse);
         } else {
+            if (length > _bytesAvailable) {
+                int moreNeeded = length - _bytesAvailable;
+                _uncompressedByteArray.resize(_uncompressedByteArray.size() + moreNeeded);
+                _uncompressed = (unsigned char*)_uncompressedByteArray.data();
+                _bytesAvailable += moreNeeded;
+            }
             memcpy(_uncompressed, data, length);
             _bytesInUse = length;
         }
@@ -738,22 +765,30 @@ void OctreePacketData::debugBytes() {
     qCDebug(octree) << "    _bytesReserved=" << _bytesReserved;
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, glm::vec2& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, glm::vec2& result, bool /*wideLengthEncoding*/) {
     memcpy(glm::value_ptr(result), dataBytes, sizeof(result));
     return sizeof(result);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, glm::vec3& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, glm::vec3& result, bool /*wideLengthEncoding*/) {
     memcpy(glm::value_ptr(result), dataBytes, sizeof(result));
     return sizeof(result);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, glm::u8vec3& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, glm::u8vec3& result, bool /*wideLengthEncoding*/) {
     memcpy(glm::value_ptr(result), dataBytes, sizeof(result));
     return sizeof(result);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QString& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QString& result, bool wideLengthEncoding) {
+    if (wideLengthEncoding) {
+        uint32_t length;
+        memcpy(&length, dataBytes, sizeof(length));
+        dataBytes += sizeof(length);
+        QString value = QString::fromUtf8((const char*)dataBytes, (int)length);
+        result = value;
+        return sizeof(length) + (int)length;
+    }
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(length));
     dataBytes += sizeof(length);
@@ -762,7 +797,7 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QStrin
     return sizeof(length) + length;
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QUuid& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QUuid& result, bool /*wideLengthEncoding*/) {
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(length));
     dataBytes += sizeof(length);
@@ -775,7 +810,7 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QUuid&
     return sizeof(length) + length;
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char *dataBytes, QVector<glm::vec3>& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char *dataBytes, QVector<glm::vec3>& result, bool /*wideLengthEncoding*/) {
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(uint16_t));
     dataBytes += sizeof(length);
@@ -789,7 +824,7 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char *dataBytes, QVecto
     return sizeof(uint16_t) + length * sizeof(glm::vec3);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char *dataBytes, QVector<glm::quat>& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char *dataBytes, QVector<glm::quat>& result, bool /*wideLengthEncoding*/) {
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(uint16_t));
     dataBytes += sizeof(length);
@@ -802,7 +837,7 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char *dataBytes, QVecto
     return (dataBytes - start) + (int)sizeof(uint16_t);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVector<float>& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVector<float>& result, bool /*wideLengthEncoding*/) {
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(uint16_t));
     dataBytes += sizeof(length);
@@ -811,7 +846,7 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVecto
     return sizeof(uint16_t) + length * sizeof(float);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVector<bool>& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVector<bool>& result, bool /*wideLengthEncoding*/) {
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(uint16_t));
     dataBytes += sizeof(length);
@@ -829,7 +864,7 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVecto
     return (dataBytes - start) + (int)sizeof(uint16_t);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVector<QUuid>& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVector<QUuid>& result, bool /*wideLengthEncoding*/) {
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(uint16_t));
     dataBytes += sizeof(length);
@@ -838,25 +873,32 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QVecto
     return sizeof(uint16_t) + length * sizeof(QUuid);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QSet<QString>& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QSet<QString>& result, bool wideLengthEncoding) {
     uint16_t numValues;
     memcpy(&numValues, dataBytes, sizeof(uint16_t));
     dataBytes += sizeof(numValues);
 
-    uint16_t dataLength = 0;
+    int bytesRead = sizeof(numValues);
     for (size_t i = 0; i < numValues; i++) {
-        uint16_t length;
-        memcpy(&length, dataBytes, sizeof(length));
-        dataBytes += sizeof(length);
-        result.insert(QString::fromUtf8((const char*)dataBytes, length));
-        dataBytes += length;
-        dataLength += length;
+        QString value;
+        int bytes = unpackDataFromBytes(dataBytes, value, wideLengthEncoding);
+        result.insert(value);
+        dataBytes += bytes;
+        bytesRead += bytes;
     }
 
-    return sizeof(uint16_t) + (numValues * sizeof(uint16_t)) + dataLength;
+    return bytesRead;
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QByteArray& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QByteArray& result, bool wideLengthEncoding) {
+    if (wideLengthEncoding) {
+        uint32_t length;
+        memcpy(&length, dataBytes, sizeof(length));
+        dataBytes += sizeof(length);
+        QByteArray value((const char*)dataBytes, (int)length);
+        result = value;
+        return sizeof(length) + (int)length;
+    }
     uint16_t length;
     memcpy(&length, dataBytes, sizeof(length));
     dataBytes += sizeof(length);
@@ -865,19 +907,19 @@ int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QByteA
     return sizeof(length) + length;
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, AACube& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, AACube& result, bool /*wideLengthEncoding*/) {
     DataDeserializer des(dataBytes, sizeof(aaCubeData));
     des >> result;
 
     return (int)des.length();
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QRect& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, QRect& result, bool /*wideLengthEncoding*/) {
     memcpy(&result, dataBytes, sizeof(result));
     return sizeof(result);
 }
 
-int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, Sampler& result) {
+int OctreePacketData::unpackDataFromBytes(const unsigned char* dataBytes, Sampler& result, bool /*wideLengthEncoding*/) {
     DataDeserializer des(dataBytes, sizeof(Sampler::Desc));
     Sampler::Desc desc;
     des >> desc;

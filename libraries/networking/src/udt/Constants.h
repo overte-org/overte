@@ -28,6 +28,8 @@ namespace udt {
     static const int UDP_RECEIVE_BUFFER_SIZE_BYTES = 1048576;
     static const int WEBRTC_SEND_BUFFER_SIZE_BYTES = 1048576;
     static const int WEBRTC_RECEIVE_BUFFER_SIZE_BYTES = 1048576;
+
+    static const int MAX_LARGE_ENTITY_PROPERTY_SIZE = 1024 * 1024;
     static const int DEFAULT_SYN_INTERVAL_USECS = 10 * 1000;
 
     

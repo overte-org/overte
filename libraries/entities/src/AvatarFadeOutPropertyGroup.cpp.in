@@ -69,6 +69,7 @@ bool AvatarFadeOutPropertyGroup::appendToEditPacket(OctreePacketData* packetData
                                                     EntityPropertyFlags& requestedProperties,
                                                     EntityPropertyFlags& propertyFlags,
                                                     EntityPropertyFlags& propertiesDidntFit,
+                                                    bool& firstProperty, EntityPropertyList& firstDidntFitProperty,
                                                     int& propertyCount,
                                                     OctreeElement::AppendState& appendState) const {
 
@@ -79,7 +80,7 @@ bool AvatarFadeOutPropertyGroup::appendToEditPacket(OctreePacketData* packetData
     return successPropertyFits;
 }
 
-bool AvatarFadeOutPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes) {
+bool AvatarFadeOutPropertyGroup::decodeFromEditPacket(EntityPropertyFlags& propertyFlags, const unsigned char*& dataAt , int& processedBytes, bool wideLengthEncoding) {
 
     int bytesRead = 0;
     bool overwriteLocalData = true;
@@ -137,6 +138,8 @@ int AvatarFadeOutPropertyGroup::readEntitySubclassDataFromBuffer(const unsigned 
 
     int bytesRead = 0;
     const unsigned char* dataAt = data;
+
+    const bool wideLengthEncoding = args.wideLengthEncoding;
 
 @AvatarFadeOut_GROUP_READ@
 

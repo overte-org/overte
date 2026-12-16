@@ -68,7 +68,11 @@ EntityPropertyInfo makePropertyInfo(EntityPropertyList p, typename std::enable_i
             } else {                                                \
                 packetData->discardLevel(propertyLevel);            \
                 appendState = OctreeElement::PARTIAL;               \
+                if (firstProperty) {                                \
+                    firstDidntFitProperty = P;                      \
+                }                                                   \
             }                                                       \
+            firstProperty = false;                                  \
         } else {                                                    \
             propertiesDidntFit -= P;                                \
         }
@@ -76,7 +80,7 @@ EntityPropertyInfo makePropertyInfo(EntityPropertyList p, typename std::enable_i
 #define READ_ENTITY_PROPERTY(P,T,S)                                                \
         if (propertyFlags.getHasProperty(P)) {                                     \
             T fromBuffer;                                                          \
-            int bytes = OctreePacketData::unpackDataFromBytes(dataAt, fromBuffer); \
+            int bytes = OctreePacketData::unpackDataFromBytes(dataAt, fromBuffer, wideLengthEncoding); \
             dataAt += bytes;                                                       \
             bytesRead += bytes;                                                    \
             if (overwriteLocalData) {                                              \
@@ -88,7 +92,7 @@ EntityPropertyInfo makePropertyInfo(EntityPropertyList p, typename std::enable_i
 #define SKIP_ENTITY_PROPERTY(P,T)                                                  \
         if (propertyFlags.getHasProperty(P)) {                                     \
             T fromBuffer;                                                          \
-            int bytes = OctreePacketData::unpackDataFromBytes(dataAt, fromBuffer); \
+            int bytes = OctreePacketData::unpackDataFromBytes(dataAt, fromBuffer, wideLengthEncoding); \
             dataAt += bytes;                                                       \
             bytesRead += bytes;                                                    \
         }
@@ -102,7 +106,7 @@ EntityPropertyInfo makePropertyInfo(EntityPropertyList p, typename std::enable_i
 #define READ_ENTITY_PROPERTY_TO_PROPERTIES(P,T,O)                                  \
         if (propertyFlags.getHasProperty(P)) {                                     \
             T fromBuffer;                                                          \
-            int bytes = OctreePacketData::unpackDataFromBytes(dataAt, fromBuffer); \
+            int bytes = OctreePacketData::unpackDataFromBytes(dataAt, fromBuffer, wideLengthEncoding); \
             dataAt += bytes;                                                       \
             processedBytes += bytes;                                               \
             properties.O(fromBuffer);                                              \
@@ -525,7 +529,7 @@ inline Sampler Sampler_convertFromScriptValue(const ScriptValue& v, bool& isVali
         T& get##N() { return _##n; }             \
     private:                                     \
         T _##n;                                  \
-        static T _static##N; 
+        static T _static##N;
 
 
 #define ADD_PROPERTY_TO_MAP(P, n, T) \
@@ -697,6 +701,7 @@ inline Sampler Sampler_convertFromScriptValue(const ScriptValue& v, bool& isVali
                             EntityPropertyFlags& requestedProperties,                                   \
                             EntityPropertyFlags& propertyFlags,                                         \
                             EntityPropertyFlags& propertiesDidntFit,                                    \
+                            bool& firstProperty, EntityPropertyList& firstDidntFitProperty,             \
                             int& propertyCount,                                                         \
                             OctreeElement::AppendState& appendState) const override;                    \
     int readEntitySubclassDataFromBuffer(const unsigned char* data, int bytesLeftToRead,                \
@@ -720,10 +725,11 @@ inline Sampler Sampler_convertFromScriptValue(const ScriptValue& v, bool& isVali
                                     EntityPropertyFlags& requestedProperties,                               \
                                     EntityPropertyFlags& propertyFlags,                                     \
                                     EntityPropertyFlags& propertiesDidntFit,                                \
+                                    bool& firstProperty, EntityPropertyList& firstDidntFitProperty,         \
                                     int& propertyCount,                                                     \
                                     OctreeElement::AppendState& appendState) const override;                \
     virtual bool decodeFromEditPacket(EntityPropertyFlags& propertyFlags,                                   \
-                                      const unsigned char*& dataAt, int& processedBytes) override;          \
+                                      const unsigned char*& dataAt, int& processedBytes, bool wideLengthEncoding = false) override;          \
     virtual void markAllChanged() override;                                                                 \
     virtual EntityPropertyFlags getChangedProperties() const override;                                      \
     virtual void getProperties(EntityItemProperties& propertiesOut) const override;                         \

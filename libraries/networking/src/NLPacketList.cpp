@@ -22,6 +22,10 @@ std::unique_ptr<NLPacketList> NLPacketList::create(PacketType packetType, QByteA
     return nlPacketList;
 }
 
+std::unique_ptr<NLPacketList> NLPacketList::createCopy(const NLPacketList& other) {
+    return std::unique_ptr<NLPacketList>(new NLPacketList(other));
+}
+
 NLPacketList::NLPacketList(PacketType packetType, QByteArray extendedHeader, bool isReliable, bool isOrdered) :
     PacketList(packetType, extendedHeader, isReliable, isOrdered)
 {
@@ -35,6 +39,31 @@ NLPacketList::NLPacketList(PacketList&& other) : PacketList(std::move(other)) {
 
     if (_packets.size() > 0) {
         auto nlPacket = static_cast<const NLPacket*>(_packets.front().get());
+        _sourceID = nlPacket->getSourceID();
+        _packetType = nlPacket->getType();
+        _packetVersion = nlPacket->getVersion();
+    }
+}
+
+NLPacketList::NLPacketList(const NLPacketList& other) : PacketList(other) {
+    _packets.clear();
+    for (const auto& packet : other._packets) {
+        auto nlPacket = static_cast<const NLPacket*>(packet.get());
+        _packets.push_back(NLPacket::createCopy(*nlPacket));
+    }
+
+    if (other._currentPacket) {
+        auto nlPacket = static_cast<const NLPacket*>(other._currentPacket.get());
+        _currentPacket = NLPacket::createCopy(*nlPacket);
+    }
+
+    if (_packets.size() > 0) {
+        auto nlPacket = static_cast<const NLPacket*>(_packets.front().get());
+        _sourceID = nlPacket->getSourceID();
+        _packetType = nlPacket->getType();
+        _packetVersion = nlPacket->getVersion();
+    } else if (_currentPacket) {
+        auto nlPacket = static_cast<const NLPacket*>(_currentPacket.get());
         _sourceID = nlPacket->getSourceID();
         _packetType = nlPacket->getType();
         _packetVersion = nlPacket->getVersion();
