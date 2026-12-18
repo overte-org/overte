@@ -113,7 +113,6 @@ QString Snapshot::saveSnapshot(QImage image, const QString& filename, const QStr
 }
 
 
-static const float CUBEMAP_SIDE_PIXEL_DIMENSION = 2048.0f;
 static const float SNAPSHOT_360_FOV = 90.0f;
 static const float SNAPSHOT_360_NEARCLIP = 0.3f;
 static const float SNAPSHOT_360_FARCLIP = 16384.0f;
@@ -126,7 +125,9 @@ static const glm::quat CAMERA_ORIENTATION_UP(glm::quat(glm::radians(glm::vec3(90
 void Snapshot::save360Snapshot(const glm::vec3& cameraPosition,
                                const bool& cubemapOutputFormat,
                                const bool& notify,
-                               const QString& filename) {
+                               const QString& filename,
+                               int resolution) {
+    _resolution360 = std::clamp(resolution, 16, 8192);
     _snapshotFilename = filename;
     _notify360 = notify;
     _cubemapOutputFormat = cubemapOutputFormat;
@@ -145,8 +146,7 @@ void Snapshot::save360Snapshot(const glm::vec3& cameraPosition,
         secondaryCameraRenderConfig->enableSecondaryCameraRenderConfigs(true);
     }
 
-    secondaryCameraRenderConfig->resetSizeSpectatorCamera(static_cast<int>(CUBEMAP_SIDE_PIXEL_DIMENSION),
-                                                          static_cast<int>(CUBEMAP_SIDE_PIXEL_DIMENSION));
+    secondaryCameraRenderConfig->resetSizeSpectatorCamera(_resolution360, _resolution360);
     secondaryCameraRenderConfig->setProperty("attachedEntityId", "");
     secondaryCameraRenderConfig->setPosition(cameraPosition);
     secondaryCameraRenderConfig->setProperty("vFoV", SNAPSHOT_360_FOV);
@@ -227,36 +227,41 @@ void Snapshot::takeNextSnapshot() {
 }
 
 void Snapshot::convertToCubemap() {
-    float outputImageHeight = CUBEMAP_SIDE_PIXEL_DIMENSION * 3.0f;
-    float outputImageWidth = CUBEMAP_SIDE_PIXEL_DIMENSION * 4.0f;
+    auto outputImageHeight = _resolution360 * 3;
+    auto outputImageWidth = _resolution360 * 4;
 
     QImage outputImage(outputImageWidth, outputImageHeight, QImage::Format_RGB32);
 
     QPainter painter(&outputImage);
+
+    // FIXME: It seems like Qt isn't clearing the output image, so clear it manually to black
+    // so there isn't garbage pixels in the unused areas
+    painter.fillRect(0, 0, outputImageWidth, outputImageHeight, QColor::fromRgb(0, 0, 0));
+
     QPoint destPos;
 
     // Paint DownImage
-    destPos = QPoint(CUBEMAP_SIDE_PIXEL_DIMENSION, CUBEMAP_SIDE_PIXEL_DIMENSION * 2.0f);
+    destPos = QPoint(_resolution360, _resolution360 * 2.0f);
     painter.drawImage(destPos, _imageArray[0]);
 
     // Paint FrontImage
-    destPos = QPoint(CUBEMAP_SIDE_PIXEL_DIMENSION, CUBEMAP_SIDE_PIXEL_DIMENSION);
+    destPos = QPoint(_resolution360, _resolution360);
     painter.drawImage(destPos, _imageArray[1]);
 
     // Paint LeftImage
-    destPos = QPoint(0, CUBEMAP_SIDE_PIXEL_DIMENSION);
+    destPos = QPoint(0, _resolution360);
     painter.drawImage(destPos, _imageArray[2]);
 
     // Paint BackImage
-    destPos = QPoint(CUBEMAP_SIDE_PIXEL_DIMENSION * 3.0f, CUBEMAP_SIDE_PIXEL_DIMENSION);
+    destPos = QPoint(_resolution360 * 3.0f, _resolution360);
     painter.drawImage(destPos, _imageArray[3]);
 
     // Paint RightImage
-    destPos = QPoint(CUBEMAP_SIDE_PIXEL_DIMENSION * 2.0f, CUBEMAP_SIDE_PIXEL_DIMENSION);
+    destPos = QPoint(_resolution360 * 2.0f, _resolution360);
     painter.drawImage(destPos, _imageArray[4]);
 
     // Paint UpImage
-    destPos = QPoint(CUBEMAP_SIDE_PIXEL_DIMENSION, 0);
+    destPos = QPoint(_resolution360, 0);
     painter.drawImage(destPos, _imageArray[5]);
 
     painter.end();
@@ -269,9 +274,9 @@ void Snapshot::convertToEquirectangular() {
     // I got help from StackOverflow while writing this code:
     // https://stackoverflow.com/questions/34250742/converting-a-cubemap-into-equirectangular-panorama
 
-    int cubeFaceWidth = static_cast<int>(CUBEMAP_SIDE_PIXEL_DIMENSION);
-    int cubeFaceHeight = static_cast<int>(CUBEMAP_SIDE_PIXEL_DIMENSION);
-    float outputImageHeight = CUBEMAP_SIDE_PIXEL_DIMENSION * 2.0f;
+    int cubeFaceWidth = _resolution360;
+    int cubeFaceHeight = _resolution360;
+    float outputImageHeight = _resolution360 * 2.0f;
     float outputImageWidth = outputImageHeight * 2.0f;
     QImage outputImage(outputImageWidth, outputImageHeight, QImage::Format_RGB32);
     outputImage.fill(0);
@@ -334,8 +339,8 @@ void Snapshot::convertToEquirectangular() {
                 yPixel = 0;
             }
 
-            xPixel = std::min(std::abs(xPixel), 2047);
-            yPixel = std::min(std::abs(yPixel), 2047);
+            xPixel = std::min(std::abs(xPixel), _resolution360 - 1);
+            yPixel = std::min(std::abs(yPixel), _resolution360 - 1);
 
             sourceColorValue = sourceImage.pixel(xPixel, yPixel);
             outputImage.setPixel(i, j, sourceColorValue);

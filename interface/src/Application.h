@@ -363,7 +363,8 @@ public:
     void takeSecondaryCamera360Snapshot(const glm::vec3& cameraPosition,
                                         const bool& cubemapOutputFormat,
                                         const bool& notify,
-                                        const QString& filename = QString());
+                                        const QString& filename = QString(),
+                                        int resolution = 2048);
     void shareSnapshot(const QString& filename, const QUrl& href = QUrl(""));
 
 
