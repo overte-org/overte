@@ -15,9 +15,9 @@
 #include <QtGui/qevent.h>
 #include <QtCore/QTimer>
 #include <QtCore/QDebug>
-#include <QtPlatformHeaders/QXcbWindowFunctions>
+#include <QtGui/qguiapplication.h>
+#include <QtGui/qguiapplication_platform.h>
 #include <qpa/qplatformnativeinterface.h>
-#include <QtX11Extras/QX11Info>
 #include <QWidget>
 
 #include "VKWindow.h"
@@ -61,7 +61,18 @@ void VKWindow::createSurface() {
     //auto* handle = platformInterface->nativeResourceForWindow("handle", this);
     Q_ASSERT(winId());
     qDebug() << "VKWindow::createSurface winId:" << winId();
-    _swapchain.initSurface(QX11Info::connection(), winId());
+    auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance());
+#if defined(VK_USE_PLATFORM_XCB_KHR)
+    auto* x11 = app->nativeInterface<QNativeInterface::QX11Application>();
+    Q_ASSERT(x11);
+    _swapchain.initSurface(x11->connection(), winId());
+#elif defined(VK_USE_PLATFORM_WAYLAND_KHR)
+    auto* wl = app->nativeInterface<QNativeInterface::QWaylandApplication>();
+    Q_ASSERT(wl);
+    _swapchain.initSurface(wl->display(), winId());
+#else
+#error "non-xcb/non-wayland vulkan unimplemented"
+#endif
     //_swapchain.initSurface(QX11Info::connection(), QX11Info::appRootWindow());
     //VkSurfaceKHR surface;
     //VK_CHECK_RESULT(vkCreateXcbSurfaceKHR(_context.instance, &surfaceCreateInfo, nullptr, &surface));
@@ -72,7 +83,7 @@ void VKWindow::createSurface() {
 void VKWindow::createSwapchain() {
     {
         auto qsize = size();
-        _extent = VkExtent2D{(uint32_t)qsize.width(), (uint32_t)qsize.height()};
+        _extent = VkExtent2D{ (uint32_t)qsize.width(), (uint32_t)qsize.height() };
     }
     _swapchain.create(&_extent.width, &_extent.height, false, false);
 
@@ -86,13 +97,17 @@ void VKWindow::createCommandBuffers() {
     VkSemaphoreCreateInfo semaphoreCreateInfo = vks::initializers::semaphoreCreateInfo();
     // Create a semaphore used to synchronize image presentation
     // Ensures that the image is displayed before we start submitting new commands to the queue
-    VK_CHECK_RESULT(vkCreateSemaphore(_context.device->logicalDevice, &semaphoreCreateInfo, nullptr, &_acquireCompleteSemaphore));
+    VK_CHECK_RESULT(
+        vkCreateSemaphore(_context.device->logicalDevice, &semaphoreCreateInfo, nullptr, &_acquireCompleteSemaphore));
     // Create a semaphore used to synchronize command submission
     // Ensures that the image is not presented until all commands have been submitted and executed
-    VK_CHECK_RESULT(vkCreateSemaphore(_context.device->logicalDevice, &semaphoreCreateInfo, nullptr, &_renderCompleteSemaphore));
+    VK_CHECK_RESULT(
+        vkCreateSemaphore(_context.device->logicalDevice, &semaphoreCreateInfo, nullptr, &_renderCompleteSemaphore));
     // Create one command buffer for each swap chain image
     _drawCommandBuffers.resize(_swapchain.imageCount);
-    VkCommandBufferAllocateInfo cmdBufAllocateInfo = vks::initializers::commandBufferAllocateInfo(_context.device->graphicsCommandPool, VK_COMMAND_BUFFER_LEVEL_PRIMARY, static_cast<uint32_t>(_drawCommandBuffers.size()));
+    VkCommandBufferAllocateInfo cmdBufAllocateInfo =
+        vks::initializers::commandBufferAllocateInfo(_context.device->graphicsCommandPool, VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+                                                     static_cast<uint32_t>(_drawCommandBuffers.size()));
     VK_CHECK_RESULT(vkAllocateCommandBuffers(_context.device->logicalDevice, &cmdBufAllocateInfo, _drawCommandBuffers.data()));
 }
 
@@ -145,9 +160,9 @@ void VKWindow::vulkanCleanup() {
 }
 
 void VKWindow::setupDepthStencil() {
-    auto &device = _context.device->logicalDevice;
+    auto& device = _context.device->logicalDevice;
     if (_depthStencil.isAllocated) {
-        auto &recycler = _context.recycler;
+        auto& recycler = _context.recycler;
         recycler.trashVkImageView(_depthStencil.view);
         recycler.trashVkImage(_depthStencil.image);
 #if VULKAN_USE_VMA
@@ -176,11 +191,12 @@ void VKWindow::setupDepthStencil() {
     vkGetImageMemoryRequirements(device, _depthStencil.image, &memReqs);
 
 #if VULKAN_USE_VMA
-    VmaAllocationCreateInfo allocationCI {};
+    VmaAllocationCreateInfo allocationCI{};
     allocationCI.pool = VK_NULL_HANDLE;
     allocationCI.requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
     // TODO: I'm not sure of this part, how does it know size and does it call vkBindImageMemory?
-    VK_CHECK_RESULT(vmaAllocateMemoryForImage(_depthStencil.getAllocator(), _depthStencil.image, &allocationCI, &_depthStencil.allocation, nullptr));
+    VK_CHECK_RESULT(vmaAllocateMemoryForImage(_depthStencil.getAllocator(), _depthStencil.image, &allocationCI,
+                                              &_depthStencil.allocation, nullptr));
     VK_CHECK_RESULT(vmaBindImageMemory(_depthStencil.getAllocator(), _depthStencil.allocation, _depthStencil.image));
 #else
     VkMemoryAllocateInfo memAlloc{};
@@ -236,10 +252,10 @@ void VKWindow::setupFramebuffers() {
 
     // Create frame buffers for every swap chain image
     _frameBuffers.resize(_swapchain.imageCount);
-    for (uint32_t i = 0; i < _frameBuffers.size(); i++)
-    {
+    for (uint32_t i = 0; i < _frameBuffers.size(); i++) {
         attachments[0] = _swapchain.buffers[i].view;
-        VK_CHECK_RESULT(vkCreateFramebuffer(_context.device->logicalDevice, &frameBufferCreateInfo, nullptr, &_frameBuffers[i]));
+        VK_CHECK_RESULT(
+            vkCreateFramebuffer(_context.device->logicalDevice, &frameBufferCreateInfo, nullptr, &_frameBuffers[i]));
     }
 }
 
@@ -315,7 +331,6 @@ void VKWindow::setupRenderPass() {
     VK_CHECK_RESULT(vkCreateRenderPass(_context.device->logicalDevice, &renderPassInfo, nullptr, &_renderPass));
 }
 
-
 void VKWindow::resizeEvent(QResizeEvent* event) {
     QWindow::resizeEvent(event);
     auto qsize = event->size();
@@ -368,10 +383,7 @@ bool VKWindow::event(QEvent* event) {
 
 void VKWindow::resizeFramebuffer() {
     auto qsize = size();
-    _extent = VkExtent2D{
-        .width = (uint32_t)qsize.width(),
-        .height = (uint32_t)qsize.height()
-    };
+    _extent = VkExtent2D{ .width = (uint32_t)qsize.width(), .height = (uint32_t)qsize.height() };
     if (_primaryWidget) {
         _primaryWidget->resize(qsize);
     }

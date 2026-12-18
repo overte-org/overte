@@ -10,9 +10,7 @@
 #include "RenderThread.h"
 #include <QtGui/QWindow>
 #include <QtCore/QThreadPool>
-#ifdef Q_OS_LINUX
-//#include <QtX11Extras/QX11Info>
-#endif
+#include <QGuiApplication>
 #ifdef USE_GL
 #include <gl/OffscreenGLCanvas.h>
 #include <gl/QOpenGLContextWrapper.h>
@@ -112,7 +110,18 @@ void RenderThread::initialize(QWindow* window) {
 #else
     _vkcontext.createDevice();
     _swapchain.setContext(&_vkcontext);
-    _swapchain.initSurface(QX11Info::connection(), (xcb_window_t)(window->winId()));
+    auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance());
+#if defined(VK_USE_PLATFORM_XCB_KHR)
+    auto* x11 = app->nativeInterface<QNativeInterface::QX11Application>();
+    Q_ASSERT(x11);
+    _swapchain.initSurface(x11->connection(), (xcb_window_t)(window->winId()));
+#elif defined(VK_USE_PLATFORM_WAYLAND_KHR)
+    auto* wl = app->nativeInterface<QNativeInterface::QWaylandApplication>();
+    Q_ASSERT(wl);
+    _swapchain.initSurface(wl->display(), (wl_surface*)(window->winId()));
+#else
+#error "non-xcb/non-wayland vulkan unimplemented"
+#endif
 #endif
     _swapchain.create(&_extent.width, &_extent.height, true);
 
