@@ -265,6 +265,7 @@ jobs:
         skipfile: ${{ env.GITHUB_WORKSPACE }}/.github/codechecker/skipfile.txt
         # Allow static analyzers to analyze across files instead of one file at a time.
         ctu: true
+        config: ${{ env.GITHUB_WORKSPACE }}/.github/codechecker/codechecker.json
 
         # Update CodeChecker master branch results.
         store: ${{ github.event_name == 'schedule' }}
