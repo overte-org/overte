@@ -27,7 +27,6 @@
 
 #include <QtGui/QImage>
 #include <QtGui/QImageWriter>
-#include <QtGui/QOpenGLFramebufferObject>
 
 #include <NumericalConstants.h>
 #include <DependencyManager.h>
