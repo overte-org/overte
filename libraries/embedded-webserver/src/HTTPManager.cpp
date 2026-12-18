@@ -122,7 +122,7 @@ bool HTTPManager::handleHTTPRequest(HTTPConnection* connection, const QUrl& url,
 
             QFileInfo localFileInfo(filePath);
 
-            if (localFileInfo.completeSuffix() == "shtml") {
+            if (localFileInfo.completeSuffix().toLower() == "shtml") {
                 localFileData = localFile->readAll();
                 // this is a file that may have some SSI statements
                 // the only thing we support is the include directive, but check the contents for that

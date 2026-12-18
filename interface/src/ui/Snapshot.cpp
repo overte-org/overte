@@ -75,7 +75,7 @@ SnapshotMetaData* Snapshot::parseSnapshotData(QString snapshotPath) {
 
     QUrl url;
 
-    if (snapshotPath.right(3) == "jpg") {
+    if (snapshotPath.right(3).toLower() == "jpg") {
         QImage shot(snapshotPath);
 
         // no location data stored
@@ -496,7 +496,7 @@ void Snapshot::uploadSnapshot(const QString& filename, const QUrl& href) {
     file->open(QIODevice::ReadOnly);
 
     QHttpPart imagePart;
-    if (filename.right(3) == "gif") {
+    if (filename.right(3).toLower() == "gif") {
         imagePart.setHeader(QNetworkRequest::ContentTypeHeader, QVariant("image/gif"));
     } else {
         imagePart.setHeader(QNetworkRequest::ContentTypeHeader, QVariant("image/jpeg"));

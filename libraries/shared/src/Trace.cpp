@@ -138,7 +138,7 @@ void Tracer::serialize(const QString& filename) {
         out << "\n]";
     }
 
-    if (fullPath.endsWith(".gz")) {
+    if (fullPath.endsWith(".gz", Qt::CaseInsensitive)) {
         QByteArray compressed;
         gzip(data, compressed);
         data = compressed;
