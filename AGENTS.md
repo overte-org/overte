@@ -13,7 +13,7 @@ no changes to the codebase.
 
 ## Dev environment setup
 - Follow the instructions of `BUILD_LINUX.md`, `BUILD_WIN.md` or `BUILD_OSX.md`.
-- MacOS and Android aren't officially supported.
+- MacOS and Android aren't officially supported yet.
 - To enable memory debugging, build with cmake parameter `-DOVERTE_MEMORY_DEBUGGING=ON`
 - To enable the thread sanitizer, build with the cmake parameter `-DOVERTE_THREAD_DEBUGGING=ON`
 
