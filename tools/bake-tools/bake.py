@@ -15,7 +15,7 @@ def listFiles(directory, extension):
     items = os.listdir(directory)
     fileList = []
     for f in items:
-        if f.endswith('.' + extension):
+        if f.lower().endswith('.' + extension.lower()):
             fileList.append(f)
     return fileList
 
@@ -60,7 +60,7 @@ def bakeFilesInDirectory(directory, outputDirectory):
         for filename in filenames:
             appendPath = getRelativePath(directory, root, rootDirectory);
             name, ext = os.path.splitext('file.txt')
-            if filename.endswith('.fbx'):
+            if filename.lower().endswith('.fbx'):
                 filePath = os.sep.join([root, filename])
                 absFilePath = os.path.abspath(filePath)
                 outputFolder = os.path.join(outputDirectory, appendPath)
@@ -71,7 +71,7 @@ def bakeFilesInDirectory(directory, outputDirectory):
                 absFilePath = os.path.abspath(filePath)
                 outputFolder = os.path.join(outputDirectory, appendPath)
                 print "Baking file: " + filename
-                bakeType = os.path.splitext(filename)[1][1:]
+                bakeType = os.path.splitext(filename)[1][1:].lower()
                 bakeFile(absFilePath, outputFolder, bakeType)
             else:
                 filePath = os.sep.join([root, filename])
