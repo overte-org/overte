@@ -173,19 +173,27 @@ void CrashHandlerSentry::setContext(const QString &sectionName, const QString &k
         foreach(const QString &key, sectionMap.keys()) {
             sentry_value_t value;
 
-            if (sectionMap.value(key).type() == QVariant::String) {
-                value = sentry_value_new_string(sectionMap.value(key).toString().toStdString().c_str());
-            } else if (sectionMap.value(key).type() == QVariant::Int) {
-                value = sentry_value_new_int32(sectionMap.value(key).toInt());
-            } else if (sectionMap.value(key).type() == QVariant::LongLong) {
-                value = sentry_value_new_int64(sectionMap.value(key).toLongLong());
-            } else if (sectionMap.value(key).type() == QVariant::Double) {
-                value = sentry_value_new_double(sectionMap.value(key).toDouble());
-            } else if (sectionMap.value(key).type() == QVariant::Bool) {
-                value = sentry_value_new_bool(sectionMap.value(key).toBool());
-            } else {
-                qCWarning(crash_handler) << "Unsupported context value type" << sectionMap.value(key).typeName() << "for key" << key << "in section" << sectionName << ", adding as a string.";
-                value = sentry_value_new_string(sectionMap.value(key).toString().toStdString().c_str());
+            QVariant variant = sectionMap.value(key);
+            switch (variant.metaType().id()) {
+            case QMetaType::QString: {
+                value = sentry_value_new_string(variant.toString().toStdString().c_str());
+            } break;
+            case QMetaType::Int: {
+                value = sentry_value_new_int32(variant.toInt());
+            } break;
+            case QMetaType::LongLong: {
+                value = sentry_value_new_int64(variant.toLongLong());
+            } break;
+            case QMetaType::Double: {
+                value = sentry_value_new_double(variant.toDouble());
+            } break;
+            case QMetaType::Bool: {
+                value = sentry_value_new_bool(variant.toBool());
+            } break;
+            default: {
+                qCWarning(crash_handler) << "Unsupported context value type" << variant.typeName() << "for key" << key << "in section" << sectionName << ", adding as a string.";
+                value = sentry_value_new_string(variant.toString().toStdString().c_str());
+            }
             }
 
             sentry_value_set_by_key(section_info, key.toStdString().c_str(), value);
