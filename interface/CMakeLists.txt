@@ -462,3 +462,5 @@ endif()
 
 # tell CMake to exclude ui_console.h for policy CMP0071
 set_property(SOURCE ui_console.h PROPERTY SKIP_AUTOMOC ON)
+
+EnableLinktimeOptimization()
