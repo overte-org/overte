@@ -44,7 +44,7 @@
 #include "ScriptPermissions.h"
 
 QVariantMap AvatarBookmarks::getBookmarks() {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_GET_AVATAR_URL)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::GET_AVATAR_URL)) {
         return _bookmarks;
     } else {
         return {};
@@ -133,7 +133,7 @@ AvatarBookmarks::AvatarBookmarks() {
 }
 
 void AvatarBookmarks::addBookmark(const QString& bookmarkName) {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_GET_AVATAR_URL)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::GET_AVATAR_URL)) {
         addBookmarkInternal(bookmarkName);
     }
 }
@@ -150,7 +150,7 @@ void AvatarBookmarks::addBookmarkInternal(const QString& bookmarkName) {
 }
 
 void AvatarBookmarks::saveBookmark(const QString& bookmarkName) {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_GET_AVATAR_URL)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::GET_AVATAR_URL)) {
         saveBookmarkInternal(bookmarkName);
     }
 }
@@ -167,7 +167,7 @@ void AvatarBookmarks::saveBookmarkInternal(const QString& bookmarkName) {
 }
 
 void AvatarBookmarks::removeBookmark(const QString& bookmarkName) {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_GET_AVATAR_URL)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::GET_AVATAR_URL)) {
         removeBookmarkInternal(bookmarkName);
     }
 }
@@ -223,7 +223,7 @@ void AvatarBookmarks::updateAvatarEntities(const QVariantList &avatarEntities) {
  */
 
 void AvatarBookmarks::loadBookmark(const QString& bookmarkName) {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_GET_AVATAR_URL)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::GET_AVATAR_URL)) {
         loadBookmarkInternal(bookmarkName);
     }
 }
@@ -296,7 +296,7 @@ void AvatarBookmarks::readFromFile() {
 
 QVariantMap AvatarBookmarks::getBookmark(const QString &bookmarkName)
 {
-    if (ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission::SCRIPT_PERMISSION_GET_AVATAR_URL)) {
+    if (ScriptPermissions::isCurrentScriptAllowed(Permissions::GET_AVATAR_URL)) {
         return getBookmarkInternal(bookmarkName);
     } else {
         return {};

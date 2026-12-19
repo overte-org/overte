@@ -20,57 +20,11 @@
 
 static const bool PERMISSIONS_DEBUG_ENABLED = false;
 
-extern const std::array<QString, static_cast<int>(ScriptPermissions::Permission::SCRIPT_PERMISSIONS_SIZE)> scriptPermissionNames {
-    // SCRIPT_PERMISSION_GET_AVATAR_URL
-    "Permission to get user's avatar URL",
-    // SCRIPT_PERMISSION_BOOKMARKS
-    "Permission to view user's bookmarked locations",
-    // SCRIPT_PERMISSION_KEYBOARD_EVENTS
-    "Permission to emit virtual keyboard events",
-    // SCRIPT_PERMISSION_CRASH_HANDLER
-    "Permission to access crash handler",
-};
 
-extern const std::array<QString, static_cast<int>(ScriptPermissions::Permission::SCRIPT_PERMISSIONS_SIZE)> scriptPermissionSettingKeyNames {
-    // SCRIPT_PERMISSION_GET_AVATAR_URL
-    "private/scriptPermissionGetAvatarURLSafeURLs",
-    // SCRIPT_PERMISSION_BOOKMARKS
-    "private/scriptPermissionBookmarksSafeURLs",
-    // SCRIPT_PERMISSION_KEYBOARD_EVENTS
-    "private/scriptPermissionKeyboardEventsSafeURLs",
-    // SCRIPT_PERMISSION_CRASH_HANDLER
-    "private/scriptPermissionCrashHandlerSafeURLs",
-};
+bool ScriptPermissions::isCurrentScriptAllowed(const ScriptPermissions::Permission& permission) {
 
-extern const std::array<QString, static_cast<int>(ScriptPermissions::Permission::SCRIPT_PERMISSIONS_SIZE)> scriptPermissionSettingEnableKeyNames {
-    // SCRIPT_PERMISSION_GET_AVATAR_URL
-    "private/scriptPermissionGetAvatarURLEnable",
-    // SCRIPT_PERMISSION_BOOKMARKS
-    "private/scriptPermissionBookmarksEnable",
-    // SCRIPT_PERMISSION_KEYBOARD_EVENTS
-    "private/scriptPermissionKeyboardEventsEnable",
-    // SCRIPT_PERMISSION_CRASH_HANDLER
-    "private/scriptPermissionCrashHandlerEnable",
-};
-
-extern const std::array<bool, static_cast<int>(ScriptPermissions::Permission::SCRIPT_PERMISSIONS_SIZE)> scriptPermissionSettingEnableDefaultValues {
-    // SCRIPT_PERMISSION_GET_AVATAR_URL
-    true,
-    // SCRIPT_PERMISSION_BOOKMARKS
-    true,
-    // SCRIPT_PERMISSION_KEYBOARD_EVENTS
-    true,
-    // SCRIPT_PERMISSION_CRASH_HANDLER
-    true,
-};
-
-bool ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission permission) {
-    if (permission >= ScriptPermissions::Permission::SCRIPT_PERMISSIONS_SIZE) {
-        return false;
-    }
-    int permissionIndex = static_cast<int>(permission);
     // Check if the permission checking is active
-    Setting::Handle<bool> isCheckingEnabled(scriptPermissionSettingEnableKeyNames[permissionIndex], scriptPermissionSettingEnableDefaultValues[permissionIndex]);
+    Setting::Handle<bool> isCheckingEnabled(QString::fromUtf8(permission.getEnabledSetting().data(), permission.getEnabledSetting().size()), permission.getDefaultAllowed());
     if (!isCheckingEnabled.get()) {
         return true;
     }
@@ -80,13 +34,13 @@ bool ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission per
         // When this happens it means that function was called from QML or C++ and should always be allowed
         if (PERMISSIONS_DEBUG_ENABLED) {
             qDebug() << "ScriptPermissions::isCurrentScriptAllowed called outside script engine for permission: "
-                     << scriptPermissionNames[permissionIndex];
+                     << permission;
         }
         return true;
     }
     auto manager = engine->manager();
     if (!manager) {
-        qDebug() << "ScriptPermissions::isCurrentScriptAllowed called from script engine with no script manager for permission: " << scriptPermissionNames[permissionIndex];
+        qDebug() << "ScriptPermissions::isCurrentScriptAllowed called from script engine with no script manager for permission: " << permission;
         return false;
     }
     std::vector<QString> urlsToCheck;
@@ -120,7 +74,7 @@ bool ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission per
     // Check if the script is allowed:
     QList<QString> safeURLPrefixes = { "file:///", "qrc:/", NetworkingConstants::OVERTE_COMMUNITY_APPLICATIONS,
                                        NetworkingConstants::OVERTE_TUTORIAL_SCRIPTS, "about:console"};
-    Setting::Handle<QString> allowedURLsSetting(scriptPermissionSettingKeyNames[permissionIndex]);
+    Setting::Handle<QString> allowedURLsSetting(QString::fromUtf8(permission.getAllowedOnUrlsSetting().data(), permission.getAllowedOnUrlsSetting().size()));
     QList<QString> allowedURLs = allowedURLsSetting.get().split("\n");
 
     for (auto entry : allowedURLs) {
@@ -133,7 +87,7 @@ bool ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission per
             if (!str.isEmpty() && urlToCheck.startsWith(str)) {
                 urlIsAllowed = true;
                 if (PERMISSIONS_DEBUG_ENABLED) {
-                    qDebug() << "ScriptPermissions::isCurrentScriptAllowed: " << scriptPermissionNames[permissionIndex]
+                    qDebug() << "ScriptPermissions::isCurrentScriptAllowed: " << permission
                              << " for script " << urlToCheck << " accepted with rule: " << str;
                 }
             }
@@ -141,7 +95,7 @@ bool ScriptPermissions::isCurrentScriptAllowed(ScriptPermissions::Permission per
 
         if (!urlIsAllowed) {
             if (PERMISSIONS_DEBUG_ENABLED) {
-                qDebug() << "ScriptPermissions::isCurrentScriptAllowed: " << scriptPermissionNames[permissionIndex]
+                qDebug() << "ScriptPermissions::isCurrentScriptAllowed: " << permission
                          << " for script " << urlToCheck << " rejected.";
             }
             return false;
