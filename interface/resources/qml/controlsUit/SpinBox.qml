@@ -216,6 +216,13 @@ SpinBox {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
         onWheel: {
+            // Only adjust the value when the spin box has focus; otherwise
+            // let the wheel event through so the page can be scrolled
+            // instead of unintentionally changing the setting (#1244).
+            if (!spinBox.activeFocus) {
+                wheel.accepted = false;
+                return;
+            }
             if (wheel.angleDelta.y > 0)
                 value += stepSize
             else
