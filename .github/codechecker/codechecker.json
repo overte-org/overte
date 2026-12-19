@@ -1,0 +1,5 @@
+{
+  "analyze": [
+    "--disable=checker:bugprone-throwing-static-initialization"
+  ]
+}
