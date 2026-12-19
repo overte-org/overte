@@ -123,7 +123,7 @@ void DomainBaker::loadLocalFile() {
 
     // check if we need to inflate a gzipped models file or if this was already decompressed
     static const QString GZIPPED_ENTITIES_FILE_SUFFIX = "gz";
-    if (QFileInfo(_localEntitiesFileURL.toLocalFile()).suffix() == "gz") {
+    if (QFileInfo(_localEntitiesFileURL.toLocalFile()).suffix().toLower() == "gz") {
         // this was a gzipped models file that we need to decompress
         QByteArray uncompressedContents;
         gunzip(fileContents, uncompressedContents);

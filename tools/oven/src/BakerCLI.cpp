@@ -46,7 +46,8 @@ void BakerCLI::bakeFile(QUrl inputUrl, const QString& outputPath, const QString&
     _outputPath.setPath(outputPath);
 
     // create our appropiate baker
-    if (type == MODEL_EXTENSION || type == FBX_EXTENSION) {
+    const QString lowerType = type.toLower();
+    if (lowerType == MODEL_EXTENSION || lowerType == FBX_EXTENSION) {
         QUrl bakeableModelURL = getBakeableModelURL(inputUrl);
         if (!bakeableModelURL.isEmpty()) {
             _baker = getModelBaker(bakeableModelURL, outputPath);
@@ -54,11 +55,11 @@ void BakerCLI::bakeFile(QUrl inputUrl, const QString& outputPath, const QString&
                 _baker->moveToThread(Oven::instance().getNextWorkerThread());
             }
         }
-    } else if (type == SCRIPT_EXTENSION) {
+    } else if (lowerType == SCRIPT_EXTENSION) {
         // FIXME: disabled for now because it breaks some scripts
         //_baker = std::unique_ptr<Baker> { new JSBaker(inputUrl, outputPath) };
         //_baker->moveToThread(Oven::instance().getNextWorkerThread());
-    } else if (type == MATERIAL_EXTENSION) {
+    } else if (lowerType == MATERIAL_EXTENSION) {
         _baker = std::unique_ptr<Baker> { new MaterialBaker(inputUrl.toDisplayString(), true, outputPath) };
         _baker->moveToThread(Oven::instance().getNextWorkerThread());
     } else {
@@ -88,7 +89,7 @@ void BakerCLI::bakeFile(QUrl inputUrl, const QString& outputPath, const QString&
                 { "lightmap", image::TextureUsage::LIGHTMAP_TEXTURE },
             };
 
-            auto it = STRING_TO_TEXTURE_USAGE_TYPE_MAP.find(type);
+            auto it = STRING_TO_TEXTURE_USAGE_TYPE_MAP.find(lowerType);
             if (it == STRING_TO_TEXTURE_USAGE_TYPE_MAP.end()) {
                 qCDebug(model_baking) << "Unknown texture usage type:" << type;
                 QCoreApplication::exit(OVEN_STATUS_CODE_FAIL);
