@@ -46,7 +46,8 @@ bool vks::util::loadPipelineCacheData(std::vector<uint8_t>& outCache) {
 void vks::util::savePipelineCacheData(const std::vector<uint8_t>& cache) {
     QString cacheFile = getPipelineCacheFile();
     QFile saveFile(cacheFile);
-    saveFile.open(QFile::WriteOnly | QFile::Truncate);
+    auto res = saveFile.open(QFile::WriteOnly | QFile::Truncate);
+    Q_ASSERT(res);
     saveFile.write((const char*)cache.data(), cache.size());
     saveFile.close();
 }
@@ -92,7 +93,4 @@ vks::util::gl::UuidSet vks::util::gl::getUuids() {
 
 bool vks::util::gl::contextSupported(QOpenGLContext*) {
     return hasExtension("GL_EXT_memory_object") && hasExtension("GL_EXT_semaphore");
- }
-
-
-
+}
