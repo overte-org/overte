@@ -399,8 +399,9 @@ public slots:
      *     <p>Still images are saved in JPEG, PNG or WEBP format according to the extension provided &mdash; <code>".jpg"</code>, 
      *     <code>".jpeg"</code>, <code>".png"</code>, or <code>".webp"</code> &mdash; or if not provided then in the format chosen in general settings, 
      *     Default is PNG. Animated images are saved in GIF format.</p>
+     * @param {number} [resolution=2048] - The pixel dimensions of each captured cube face. The final dimensions of the output image will be <code>(resolution, resolution * 2)</code> for equirectangular maps, and <code>(resolution * 3, resolution * 4)</code> for cubemaps.
      */
-    void takeSecondaryCamera360Snapshot(const glm::vec3& cameraPosition, const bool& cubemapOutputFormat = false, const bool& notify = true, const QString& filename = QString());
+    void takeSecondaryCamera360Snapshot(const glm::vec3& cameraPosition, const bool& cubemapOutputFormat = false, const bool& notify = true, const QString& filename = QString(), int resolution = 2048);
 
     /*@jsdoc
      * Emits a {@link Window.connectionAdded|connectionAdded} or a {@link Window.connectionError|connectionError} signal that

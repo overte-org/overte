@@ -54,12 +54,15 @@ class Snapshot : public QObject, public Dependency {
     Q_OBJECT
     SINGLETON_DEPENDENCY
 public:
+    static constexpr int DEFAULT_CUBEMAP_RESOLUTION = 2048;
+
     Snapshot();
     QString saveSnapshot(QImage image, const QString& filename, const QString& pathname = QString());
     void save360Snapshot(const glm::vec3& cameraPosition,
                          const bool& cubemapOutputFormat,
                          const bool& notify,
-                         const QString& filename);
+                         const QString& filename,
+                         int resolution = DEFAULT_CUBEMAP_RESOLUTION);
     QTemporaryFile* saveTempSnapshot(QImage image);
     SnapshotMetaData* parseSnapshotData(QString snapshotPath);
 
@@ -180,6 +183,9 @@ private:
     QVariant _oldNearClipPlaneDistance;
     QVariant _oldFarClipPlaneDistance;
     QImage _imageArray[6];
+    // FIXME: What will happen if someone triggers a 360 snapshot while another one is processing?
+    // It doesn't seem like any other fields care about this, so maybe it doesn't matter?
+    int _resolution360;
     void convertToCubemap();
     void convertToEquirectangular();
 };
