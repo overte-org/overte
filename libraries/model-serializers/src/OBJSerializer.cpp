@@ -337,7 +337,7 @@ void OBJSerializer::parseMaterialLibrary(QIODevice* device) {
             hifi::ByteArray filename;
             OBJMaterialTextureOptions textureOptions;
             parseTextureLine(textureLine, filename, textureOptions);
-            if (filename.endsWith(".tga")) {
+            if (filename.toLower().endsWith(".tga")) {
                 #ifdef WANT_DEBUG
                 qCDebug(modelformat) << "OBJSerializer WARNING: currently ignoring tga texture " << filename << " in " << _url;
                 #endif

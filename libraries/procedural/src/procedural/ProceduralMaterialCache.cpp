@@ -25,7 +25,7 @@ NetworkMaterialResource::NetworkMaterialResource(const QUrl& url) :
 void NetworkMaterialResource::downloadFinished(const QByteArray& data) {
     parsedMaterials.reset();
 
-    if (_url.toString().contains(".json")) {
+    if (_url.toString().contains(".json", Qt::CaseInsensitive)) {
         parsedMaterials = parseJSONMaterials(QJsonDocument::fromJson(data), _url);
     }
 

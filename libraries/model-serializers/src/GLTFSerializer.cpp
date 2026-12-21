@@ -1392,7 +1392,7 @@ HFMTexture GLTFSerializer::getHFMTexture(const cgltf_texture *texture, cgltf_int
         hfmTex.name = fileName;
         hfmTex.filename = textureUrl.toEncoded();
 
-        if (_url.path().endsWith("glb") || _url.path().endsWith("vrm")) {
+        if (_url.path().endsWith("glb", Qt::CaseInsensitive) || _url.path().endsWith("vrm", Qt::CaseInsensitive)) {
             if (!image->buffer_view) {
                 // We don't have the texture data, fetch it first
                 bool success;
