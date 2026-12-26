@@ -11,10 +11,17 @@
 
 #include <QtCore/QObject>
 
+
 class PathUtilsTests : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase();
     void testPathUtils();
+    void testRccPaths();
+    void testPluginsPath();
+    void testOrganization();
+    void testInstance();
+    void testConfigFile();
 };
 
 #endif // hifi_PathUtilsTests_h
