@@ -16,6 +16,7 @@ link_hifi_libraries(shared task gl qml networking controllers ui
 include_hifi_library_headers(octree)
 include_hifi_library_headers(script-engine)
 
+target_x11()
 target_openxr()
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
