@@ -10,6 +10,7 @@ if (WIN32)
     find_package(KINECT)
     if (KINECT_FOUND) 
         set(TARGET_NAME hifiKinect)
+        set(${TARGET_NAME}_PLUGIN_PROVIDER KinectProvider)
         setup_hifi_plugin(Qml)
         link_hifi_libraries(shared controllers ui plugins input-plugins display-plugins)
     

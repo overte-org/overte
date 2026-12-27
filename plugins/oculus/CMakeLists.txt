@@ -16,6 +16,7 @@ if (WIN32 AND (NOT OVERTE_RENDERING_BACKEND STREQUAL "GLES"))
   endif ()
 
   set(TARGET_NAME oculus)
+  set(${TARGET_NAME}_PLUGIN_PROVIDER OculusProvider)
   setup_hifi_plugin(Multimedia)
   link_hifi_libraries(
     shared task gl shaders gpu ${PLATFORM_GL_BACKEND} controllers ui qml

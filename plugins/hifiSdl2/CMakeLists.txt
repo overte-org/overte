@@ -10,6 +10,7 @@
 
 if (NOT APPLE)
     set(TARGET_NAME hifiSdl2)
+    set(${TARGET_NAME}_PLUGIN_PROVIDER SDL2Provider)
     if (CMAKE_COMPILER_IS_GNUCC AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 10.0)
         # GCC 10 and above sets -fno-common by default, and causes a linking problem here:
         # multiple definition of `WAYLAND_wl_proxy_marshal'

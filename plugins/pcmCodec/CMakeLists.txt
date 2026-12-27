@@ -8,9 +8,6 @@
 #
 
 set(TARGET_NAME pcmCodec)
+set(${TARGET_NAME}_PLUGIN_PROVIDER PCMCodecProvider)
 setup_hifi_client_server_plugin()
 link_hifi_libraries(shared audio plugins)
-
-if (OVERTE_BUILD_SERVER)
-  install_beside_console()
-endif ()

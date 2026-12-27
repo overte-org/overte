@@ -9,6 +9,7 @@
 #
 
 set(TARGET_NAME hifiOsc)
+set(${TARGET_NAME}_PLUGIN_PROVIDER OscProvider)
 setup_hifi_plugin(Qml)
 link_hifi_libraries(shared controllers ui plugins input-plugins display-plugins)
 include_hifi_library_headers(script-engine)

@@ -6,6 +6,7 @@
 #
 
 set(TARGET_NAME openxr)
+set(${TARGET_NAME}_PLUGIN_PROVIDER OpenXrProvider)
 setup_hifi_plugin(Gui Qml Multimedia)
 link_hifi_libraries(shared task gl qml networking controllers ui
     plugins display-plugins ui-plugins input-plugins
