@@ -13,6 +13,7 @@
 #include <QtCore/QDir>
 #include <QtCore/QDebug>
 #include <QtCore/QPluginLoader>
+#include <QtCore/QStaticPlugin>
 #include <shared/QtHelpers.h>
 
 //#define HIFI_PLUGINMANAGER_DEBUG
@@ -89,92 +90,57 @@ bool isDisabled(QJsonObject metaData) {
 
 int PluginManager::instantiate() {
     auto loaders = getLoadedPlugins();
-    return std::count_if(loaders.begin(), loaders.end(), [](const auto& loader) { return (bool)loader->instance(); });
+    return std::count_if(loaders.begin(), loaders.end(), [](const auto& loader) { return (bool)loader.instance(); });
 }
 
  auto PluginManager::getLoadedPlugins() const -> const LoaderList& {
     static std::once_flag once;
     static LoaderList loadedPlugins;
     std::call_once(once, [&] {
-#if defined(Q_OS_ANDROID)
-        QString pluginPath = QCoreApplication::applicationDirPath() + "/";
-#elif defined(Q_OS_MAC)
-        QString pluginPath = QCoreApplication::applicationDirPath() + "/../PlugIns/";
-#else
-        QString pluginPath = QCoreApplication::applicationDirPath() + "/plugins/";
-#endif
-        QDir pluginDir(pluginPath);
-        pluginDir.setSorting(QDir::Name);
-        pluginDir.setFilter(QDir::Files);
-        if (pluginDir.exists()) {
-            qInfo() << "Loading runtime plugins from " << pluginPath;
-#if defined(Q_OS_ANDROID)
-            // Can be a better filter and those libs may have a better name to destinguish them from qt plugins
-            pluginDir.setNameFilters(QStringList() << "libplugins_lib*.so");
-#endif
-            auto candidates = pluginDir.entryList();
+        for (const QStaticPlugin &plugin : QPluginLoader::staticPlugins()) {
+            const QJsonObject pluginMetaData = plugin.metaData();
+            auto name = pluginMetaData.value("name").toString("[unknown_plugin]");
+            qCDebug(plugins) << "Attempting plugin" << qPrintable(name);
 
-            if (_enableScriptingPlugins.get()) {
-                QDir scriptingPluginDir{ pluginDir };
-                scriptingPluginDir.cd("scripting");
-                qCDebug(plugins) << "Loading scripting plugins from " << scriptingPluginDir.path();
-                for (auto plugin : scriptingPluginDir.entryList()) {
-                    candidates << "scripting/" + plugin;
-                }
-            }
-
-            for (auto plugin : candidates) {
-                qCDebug(plugins) << "Attempting plugin" << qPrintable(plugin);
-                auto loader = QSharedPointer<QPluginLoader>::create(pluginPath + plugin);
-                const QJsonObject pluginMetaData = loader->metaData();
-
-                PluginInfo info;
-                info.name = plugin;
-                info.metaData = pluginMetaData;
+            PluginInfo info;
+            info.name = name;
+            info.metaData = pluginMetaData;
 
 #if defined(HIFI_PLUGINMANAGER_DEBUG)
-                QJsonDocument metaDataDoc(pluginMetaData);
-                qCInfo(plugins) << "Metadata for " << qPrintable(plugin) << ": " << QString(metaDataDoc.toJson());
+            QJsonDocument metaDataDoc(pluginMetaData);
+            qCInfo(plugins) << "Metadata for " << qPrintable(name) << ": " << QString(metaDataDoc.toJson());
 #endif
-                if (isDisabled(pluginMetaData)) {
-                    qCWarning(plugins) << "Plugin" << qPrintable(plugin) << "is disabled";
-                    info.disabled = true;
-                    pluginInfo.push_back(info);
-
-                    // Skip this one, it's disabled
-                    continue;
-                }
-
-                if (!_pluginFilter(pluginMetaData)) {
-                    qCDebug(plugins) << "Plugin" << qPrintable(plugin) << "doesn't pass provided filter";
-                    info.filteredOut = true;
-                    pluginInfo.push_back(info);
-                    continue;
-                }
-
-                if (getPluginInterfaceVersionFromMetaData(pluginMetaData) != HIFI_PLUGIN_INTERFACE_VERSION) {
-                    qCWarning(plugins) << "Plugin" << qPrintable(plugin) << "interface version doesn't match, not loading:"
-                                       << getPluginInterfaceVersionFromMetaData(pluginMetaData)
-                                       << "doesn't match" << HIFI_PLUGIN_INTERFACE_VERSION;
-
-                    info.wrongVersion = true;
-                    pluginInfo.push_back(info);
-                    continue;
-                }
-
-                if (loader->load()) {
-                    qCDebug(plugins) << "Plugin" << qPrintable(plugin) << "loaded successfully";
-                    info.loaded = true;
-                    loadedPlugins.push_back(loader);
-                } else {
-                    qCDebug(plugins) << "Plugin" << qPrintable(plugin) << "failed to load:";
-                    qCDebug(plugins) << " " << qPrintable(loader->errorString());
-                }
-
+            if (isDisabled(pluginMetaData)) {
+                qCWarning(plugins) << "Plugin" << qPrintable(name) << "is disabled";
+                info.disabled = true;
                 pluginInfo.push_back(info);
+
+                // Skip this one, it's disabled
+                continue;
             }
-        } else {
-            qWarning() << "pluginPath does not exit..." << pluginDir;
+
+            if (!_pluginFilter(pluginMetaData)) {
+                qCDebug(plugins) << "Plugin" << qPrintable(name) << "doesn't pass provided filter";
+                info.filteredOut = true;
+                pluginInfo.push_back(info);
+                continue;
+            }
+
+            if (getPluginInterfaceVersionFromMetaData(pluginMetaData) != HIFI_PLUGIN_INTERFACE_VERSION) {
+                qCWarning(plugins) << "Plugin" << qPrintable(name) << "interface version doesn't match, not loading:"
+                                   << getPluginInterfaceVersionFromMetaData(pluginMetaData)
+                                   << "doesn't match" << HIFI_PLUGIN_INTERFACE_VERSION;
+
+                info.wrongVersion = true;
+                pluginInfo.push_back(info);
+                continue;
+            }
+
+            qCDebug(plugins) << "Plugin" << qPrintable(name) << "loaded successfully";
+            info.loaded = true;
+            loadedPlugins.push_back(plugin);
+
+            pluginInfo.push_back(info);
         }
     });
     return loadedPlugins;
@@ -193,7 +159,7 @@ const CodecPluginList& PluginManager::getCodecPlugins() {
 
         // Now grab the dynamic plugins
         for (auto loader : getLoadedPlugins()) {
-            CodecProvider* codecProvider = qobject_cast<CodecProvider*>(loader->instance());
+            CodecProvider* codecProvider = qobject_cast<CodecProvider*>(loader.instance());
             if (codecProvider) {
                 for (const auto& codecPlugin : codecProvider->getCodecPlugins()) {
                     if (codecPlugin->isSupported()) {
@@ -219,7 +185,7 @@ const SteamClientPluginPointer PluginManager::getSteamClientPlugin() {
     std::call_once(once, [&] {
         // Now grab the dynamic plugins
         for (auto loader : getLoadedPlugins()) {
-            SteamClientProvider* steamClientProvider = qobject_cast<SteamClientProvider*>(loader->instance());
+            SteamClientProvider* steamClientProvider = qobject_cast<SteamClientProvider*>(loader.instance());
             if (steamClientProvider) {
                 steamClientPlugin = steamClientProvider->getSteamClientPlugin();
                 break;
@@ -237,7 +203,7 @@ const OculusPlatformPluginPointer PluginManager::getOculusPlatformPlugin() {
         if (_enableOculusPluginSetting.get()) {
             qCDebug(plugins) << "PluginManager::getOculusPlatformPlugin: Oculus plugin enabled by a setting";
             for (auto loader : getLoadedPlugins()) {
-                OculusPlatformProvider* oculusPlatformProvider = qobject_cast<OculusPlatformProvider*>(loader->instance());
+                OculusPlatformProvider* oculusPlatformProvider = qobject_cast<OculusPlatformProvider*>(loader.instance());
                 if (oculusPlatformProvider) {
                     oculusPlatformPlugin = oculusPlatformProvider->getOculusPlatformPlugin();
                     break;
@@ -276,7 +242,7 @@ DisplayPluginList PluginManager::getAllDisplayPlugins() {
 
         // Now grab the dynamic plugins
         for (auto loader : getLoadedPlugins()) {
-            DisplayProvider* displayProvider = qobject_cast<DisplayProvider*>(loader->instance());
+            DisplayProvider* displayProvider = qobject_cast<DisplayProvider*>(loader.instance());
             if (displayProvider) {
                 for (const auto& displayPlugin : displayProvider->getDisplayPlugins()) {
                     _displayPlugins.push_back(displayPlugin);
@@ -313,7 +279,7 @@ const InputPluginList& PluginManager::getInputPlugins() {
 
         // Now grab the dynamic plugins
         for (auto loader : getLoadedPlugins()) {
-            InputProvider* inputProvider = qobject_cast<InputProvider*>(loader->instance());
+            InputProvider* inputProvider = qobject_cast<InputProvider*>(loader.instance());
             if (inputProvider) {
                 for (const auto& inputPlugin : inputProvider->getInputPlugins()) {
                     if (inputPlugin->isSupported()) {
@@ -400,11 +366,11 @@ void PluginManager::shutdown() {
     auto loadedPlugins = getLoadedPlugins();
     // Now grab the dynamic plugins
     for (auto loader : getLoadedPlugins()) {
-        InputProvider* inputProvider = qobject_cast<InputProvider*>(loader->instance());
+        InputProvider* inputProvider = qobject_cast<InputProvider*>(loader.instance());
         if (inputProvider) {
             inputProvider->destroyInputPlugins();
         }
-        DisplayProvider* displayProvider = qobject_cast<DisplayProvider*>(loader->instance());
+        DisplayProvider* displayProvider = qobject_cast<DisplayProvider*>(loader.instance());
         if (displayProvider) {
             displayProvider->destroyDisplayPlugins();
         }

@@ -17,7 +17,7 @@
 
 #include "Forward.h"
 
-class QPluginLoader;
+class QStaticPlugin;
 using PluginManagerPointer = QSharedPointer<PluginManager>;
 
 /**
@@ -286,8 +286,7 @@ private:
     InputPluginList _inputPlugins;
     PluginFilter _pluginFilter { [](const QJsonObject&) { return true; } };
 
-    using Loader = QSharedPointer<QPluginLoader>;
-    using LoaderList = QList<Loader>;
+    using LoaderList = QList<QStaticPlugin>;
 
     const LoaderList& getLoadedPlugins() const;
     Setting::Handle<bool> _enableScriptingPlugins {
