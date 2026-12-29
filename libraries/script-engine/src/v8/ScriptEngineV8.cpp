@@ -1343,7 +1343,11 @@ bool ScriptEngineV8::raiseException(const QString& error, const QString &reason)
 
 bool ScriptEngineV8::raiseException(const ScriptValue& exception, const QString &reason) {
     //V8TODO Im not sure how to finish these
-    qCCritical(scriptengine_v8) << "Script exception occurred: " << exception.toString();
+    QString message = exception.toString();
+    if (exception.isObject() && exception.hasProperty("message")) {
+        message = exception.property("message").toString();
+    }
+    qCCritical(scriptengine_v8) << "Script exception occurred: " << message;
     ScriptValueV8Wrapper* unwrapped = ScriptValueV8Wrapper::unwrap(exception);
     ScriptValue qException = unwrapped ? exception : newVariant(exception.toVariant());
 
