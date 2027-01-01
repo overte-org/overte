@@ -30,8 +30,8 @@
  *
  * @property {Render.RenderMethod} renderMethod - The render method being used.
  * @property {boolean} shadowsEnabled - <code>true</code> if shadows are enabled, <code>false</code> if they're disabled.
- * @property {boolean} shadowMapSize - The texture resolution of each cascade in the rendered shadow maps. Minimum 256, maximum 8192.
- * @property {boolean} shadowCascadeCount - How many level-of-detail slices will be drawn for shadows. Minimum 1, maximum 4.
+ * @property {number} shadowMapSize - The texture resolution of each cascade in the rendered shadow maps. Minimum 256, maximum 8192.
+ * @property {number} shadowCascadeCount - How many level-of-detail slices will be drawn for shadows. Minimum 1, maximum 4.
  * @property {boolean} hazeEnabled - <code>true</code> if haze (fog) is enabled, <code>false</code> if it's disabled.
  * @property {boolean} bloomEnabled - <code>true</code> if bloom is enabled, <code>false</code> if it's disabled.
  * @property {boolean} ambientOcclusionEnabled - <code>true</code> if ambient occlusion is enabled, <code>false</code> if it's disabled.
