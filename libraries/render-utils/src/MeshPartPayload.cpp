@@ -294,8 +294,7 @@ void ModelMeshPartPayload::setShapeKey(bool invalidateShapeKey, PrimitiveMode pr
         if (!_drawMaterials.isMToon()) {
             if (hasLightmap) {
                 builder.withLightMap();
-            }
-            if (isUnlit) {
+            } else if (isUnlit) {
                 builder.withUnlit();
             }
         } else {

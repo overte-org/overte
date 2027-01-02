@@ -273,8 +273,7 @@ ShapeKey MaterialEntityRenderer::getShapeKey() {
         } else {
             if (drawMaterialKey.isLightMap()) {
                 builder.withLightMap();
-            }
-            if (drawMaterialKey.isUnlit()) {
+            } else if (drawMaterialKey.isUnlit()) {
                 builder.withUnlit();
             }
         }
