@@ -1098,7 +1098,7 @@ void OctreeServer::readConfiguration() {
     // Debug option to demonstrate that the server's local time does not
     // need to be in sync with any other network node. This forces clock
     // skew for the individual server node
-    qint64 clockSkew;
+    qint64 clockSkew = 0;
     if (readOptionInt64(QString("clockSkew"), settingsSectionObject, clockSkew)) {
         usecTimestampNowForceClockSkew(clockSkew);
         qDebug() << "clockSkew=" << clockSkew;

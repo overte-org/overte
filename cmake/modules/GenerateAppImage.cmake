@@ -46,7 +46,6 @@ endif()
 
 
 file(COPY ${CPACK_CMAKE_SOURCE_DIR}/interface/org.overte.interface.appdata.xml DESTINATION ${CPACK_TEMPORARY_DIRECTORY}/usr/share/metainfo/)
-file(COPY ${CPACK_PACKAGE_DIRECTORY}/interface/plugins DESTINATION ${CPACK_TEMPORARY_DIRECTORY}/usr/bin/)
 file(COPY ${CPACK_PACKAGE_DIRECTORY}/interface/scripts DESTINATION ${CPACK_TEMPORARY_DIRECTORY}/usr/bin/)
 file(COPY ${CPACK_PACKAGE_DIRECTORY}/interface/resources DESTINATION ${CPACK_TEMPORARY_DIRECTORY}/usr/bin/)
 file(COPY ${CPACK_PACKAGE_DIRECTORY}/interface/resources.rcc DESTINATION ${CPACK_TEMPORARY_DIRECTORY}/usr/bin/)
@@ -97,9 +96,6 @@ execute_process(
     ${LINUXDEPLOY_EXECUTABLE}
     --appdir=${CPACK_TEMPORARY_DIRECTORY}
     --executable=${CPACK_PACKAGE_DIRECTORY}/interface/interface
-    # We copied our plugins earlier; Here we tell LinuxDeploy to deploy their dependencies.
-    # For example libopenxr_loader.so for our OpenXR plugin.
-    --deploy-deps-only=${CPACK_TEMPORARY_DIRECTORY}/usr/bin/plugins
     # Same thing for crashpad_handler.
     ${LINUXDEPLOY_CRASHPAD_COMMAND}
     --desktop-file=${APPIMAGE_DESKTOP_FILE}

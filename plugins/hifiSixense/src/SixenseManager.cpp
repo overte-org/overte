@@ -29,13 +29,11 @@
 #include <PathUtils.h>
 #include <PerfStat.h>
 #include <ui-plugins/PluginContainer.h>
+#include <input-plugins/InputPluginsLogging.h>
 #include <Preferences.h>
 #include <SettingHandle.h>
 
 #include <QLoggingCategory>
-
-Q_DECLARE_LOGGING_CATEGORY(inputplugins)
-Q_LOGGING_CATEGORY(inputplugins, "hifi.inputplugins")
 
 static const unsigned int BUTTON_0 = 1U << 0; // the skinny button between 1 and 2
 static const unsigned int BUTTON_1 = 1U << 5;

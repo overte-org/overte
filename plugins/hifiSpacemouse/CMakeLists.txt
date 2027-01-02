@@ -8,6 +8,7 @@
 
 if(WIN32)
     set(TARGET_NAME hifiSpacemouse)
+    set(${TARGET_NAME}_PLUGIN_PROVIDER SpacemouseProvider)
     find_package(3DCONNEXIONCLIENT)
     if (3DCONNEXIONCLIENT_FOUND) 
         setup_hifi_plugin(Qml)

@@ -20,9 +20,7 @@
 #include <StreamUtils.h>
 #include <Preferences.h>
 #include <SettingHandle.h>
-
-Q_DECLARE_LOGGING_CATEGORY(inputplugins)
-Q_LOGGING_CATEGORY(inputplugins, "hifi.inputplugins")
+#include <input-plugins/InputPluginsLogging.h>
 
 #define __OS_XUN__ 1
 #define BOOL int

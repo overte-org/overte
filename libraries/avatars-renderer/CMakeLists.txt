@@ -3,6 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
 set(TARGET_NAME avatars-renderer)
+if(WIN32)
+    # image size of avatar-renderer is too big for windows
+    set(${TARGET_NAME}_DISABLE_LTO ON)
+endif()
 setup_hifi_library(Network)
 link_hifi_libraries(shared shaders gpu graphics animation material-networking model-networking render render-utils image entities-renderer physics recording)
 include_hifi_library_headers(avatars)

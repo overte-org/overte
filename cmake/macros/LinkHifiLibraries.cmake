@@ -23,6 +23,7 @@ function(LINK_HIFI_LIBRARIES)
     target_include_directories(${TARGET_NAME} PRIVATE "${CMAKE_BINARY_DIR}/libraries/${HIFI_LIBRARY}")
     # link the actual library - it is static so don't bubble it up
     target_link_libraries(${TARGET_NAME} ${HIFI_LIBRARY})
+    target_sources(${TARGET_NAME} INTERFACE $<TARGET_OBJECTS:${HIFI_LIBRARY}>)
   endforeach()
 
   setup_memory_debugger()

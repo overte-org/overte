@@ -15,6 +15,7 @@
 #if defined(Q_OS_LINUX)
 #include <QOpenGLContext>
 #include <QtPlatformHeaders/QGLXNativeContext>
+#include <X11/Xlib.h>
 #endif
 
 #if defined(HAVE_VULKAN)

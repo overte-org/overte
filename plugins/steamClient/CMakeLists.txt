@@ -7,6 +7,7 @@
 #
 
 set(TARGET_NAME steamClient)
+set(${TARGET_NAME}_PLUGIN_PROVIDER SteamAPIProvider)
 setup_hifi_plugin(Gui)
 link_hifi_libraries(plugins)
 target_steamworks()
