@@ -27,7 +27,6 @@
 
 #include <QtGui/QImage>
 #include <QtGui/QImageWriter>
-#include <QtGui/QOpenGLFramebufferObject>
 
 #include <NumericalConstants.h>
 #include <DependencyManager.h>
@@ -271,7 +270,7 @@ bool VulkanDisplayPlugin::activate() {
             auto& cursorData = _cursorsData[iconId];
             auto iconPath = cursorManager.getIconImage(iconId);
             auto image = QImage(iconPath);
-            image = image.mirrored();
+            image = image.flipped(Qt::Vertical);
             image = image.convertToFormat(QImage::Format_RGBA8888);
             cursorData.image = image;
             cursorData.size = toGlm(image.size());
@@ -1036,7 +1035,7 @@ QImage VulkanDisplayPlugin::getScreenshot(float aspectRatio) {
     withOtherThreadContext([&] {
         getBackend()->downloadFramebuffer(_compositeFramebuffer, ivec4(corner, bestSize), screenshot);
     });
-    return screenshot.mirrored(false, true);
+    return screenshot.flipped(Qt::Vertical);
 }
 
 QImage VulkanDisplayPlugin::getSecondaryCameraScreenshot() {
@@ -1048,7 +1047,7 @@ QImage VulkanDisplayPlugin::getSecondaryCameraScreenshot() {
     withOtherThreadContext([&] {
         getBackend()->downloadFramebuffer(secondaryCameraFramebuffer, region, screenshot);
     });
-    return screenshot.mirrored(false, true);
+    return screenshot.flipped(Qt::Vertical);
 }
 
 glm::uvec2 VulkanDisplayPlugin::getSurfacePixels() const {
